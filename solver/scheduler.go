@@ -362,15 +362,7 @@ type pipeFactory struct {
 func (pf *pipeFactory) NewInputRequest(ee Edge, req *edgeRequest) pipeReceiver {
 	target := pf.s.ef.getEdge(ee)
 	if target == nil {
-		debugSchedulerInconsistentGraphState(ee)
-		// earth-specific: always log the recent digest history (ADR-003).
-		bklog.G(context.TODO()).
-			WithField("edge_vertex_name", ee.Vertex.Name()).
-			WithField("edge_vertex_digest", ee.Vertex.Digest()).
-			WithField("edge_index", ee.Index).
-			WithField("desired_state", req.desiredState).
-			WithField("actives_history", dgstTrackerInst.String()).
-			Error("failed to get edge: inconsistent graph state")
+		debugSchedulerInconsistentGraphState(ee, req.desiredState)
 		return pf.NewFuncRequest(func(_ context.Context) (interface{}, error) {
 			return nil, errdefs.Internal(errors.Errorf("failed to get edge: inconsistent graph state in edge %s %s %d", ee.Vertex.Name(), ee.Vertex.Digest(), ee.Index))
 		})
