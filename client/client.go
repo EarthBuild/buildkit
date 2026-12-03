@@ -10,8 +10,12 @@ import (
 	"time"
 
 	contentapi "github.com/containerd/containerd/api/services/content/v1"
+<<<<<<< main
 	"github.com/containerd/containerd/defaults"
 	grpc_retry "github.com/grpc-ecosystem/go-grpc-middleware/retry"
+=======
+	"github.com/containerd/containerd/v2/defaults"
+>>>>>>> v0.19.0
 	controlapi "github.com/moby/buildkit/api/services/control"
 	"github.com/moby/buildkit/client/connhelper"
 	"github.com/moby/buildkit/session"

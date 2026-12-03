@@ -164,6 +164,10 @@ func (cli *GitCLI) Run(ctx context.Context, args ...string) (_ []byte, err error
 	if cli.git != "" {
 		gitBinary = cli.git
 	}
+	proxyEnvVars := [...]string{
+		"HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "ALL_PROXY",
+		"http_proxy", "https_proxy", "no_proxy", "all_proxy",
+	}
 
 	// earthly-specific: smuggle in the logLevel
 	logLevel, ok := ctx.Value(EarthlyCtxDebugLevelKey).(GitLogLevel)
@@ -236,12 +240,20 @@ func (cli *GitCLI) Run(ctx context.Context, args ...string) (_ []byte, err error
 
 			"LC_ALL=C", // Ensure consistent output.
 		}
+<<<<<<< main
 
 		// earthly-specific
 		if logLevel >= GitLogLevelTrace {
 			cmd.Env = append(cmd.Env, "GIT_TRACE=1")
 		}
 
+=======
+		for _, ev := range proxyEnvVars {
+			if v, ok := os.LookupEnv(ev); ok {
+				cmd.Env = append(cmd.Env, ev+"="+v)
+			}
+		}
+>>>>>>> v0.19.0
 		if cli.sshAuthSock != "" {
 			cmd.Env = append(cmd.Env, "SSH_AUTH_SOCK="+cli.sshAuthSock)
 		}
