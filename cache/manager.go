@@ -1094,18 +1094,15 @@ func (cm *cacheManager) prune(ctx context.Context, ch chan client.UsageInfo, opt
 				cm.GCAnalytics.End(success, clearedRecords, clearedSize)
 				close(doneCh)
 			}()
-			for {
-				select {
-				case <-ctx.Done():
-					return
-				case ui, ok := <-interCh:
-					if !ok {
-						return
-					}
+			// earth-specific: drain interCh until closed so pruneOnce never
+			// blocks holding cm.mu/cr.mu on ctx cancel, and End sees the final
+			// success value (upstream Prune callers drain ch until return).
+			for ui := range interCh {
+				if ch != nil {
 					ch <- ui
-					clearedRecords++
-					clearedSize += ui.Size
 				}
+				clearedRecords++
+				clearedSize += ui.Size
 			}
 		}()
 	}

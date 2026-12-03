@@ -878,6 +878,109 @@ func TestPruneDiskStatErrorLeavesNoGCRun(t *testing.T) {
 	require.Nil(t, current, "GC analytics run left open after GetDiskStat error")
 }
 
+func newNativeCacheManager(ctx context.Context, t *testing.T) *cacheManager {
+	t.Helper()
+	snapshotter, err := native.NewSnapshotter(filepath.Join(t.TempDir(), "snapshots"))
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		require.NoError(t, snapshotter.Close())
+	})
+
+	co, cleanup, err := newCacheManager(ctx, t, cmOpt{
+		snapshotter:     snapshotter,
+		snapshotterName: "native",
+	})
+	require.NoError(t, err)
+	t.Cleanup(cleanup)
+	return co.manager.(*cacheManager)
+}
+
+func createReleasedSizedRef(ctx context.Context, t *testing.T, cm Manager, payload []byte) {
+	t.Helper()
+	active, err := cm.New(ctx, nil, nil, CachePolicyRetain)
+	require.NoError(t, err)
+
+	m, err := active.Mount(ctx, false, nil)
+	require.NoError(t, err)
+
+	lm := snapshot.LocalMounter(m)
+	target, err := lm.Mount()
+	require.NoError(t, err)
+
+	err = os.WriteFile(filepath.Join(target, "data"), payload, 0600)
+	require.NoError(t, err)
+
+	require.NoError(t, lm.Unmount())
+
+	snap, err := active.Commit(ctx)
+	require.NoError(t, err)
+	require.NoError(t, snap.Release(ctx))
+}
+
+// earth-specific: canceling ctx during a multi-pass gcMode prune must not
+// deadlock pruneOnce while holding cm.mu/cr.mu or race GCAnalytics.End.
+func TestPruneGCModeCancelDoesNotDeadlock(t *testing.T) {
+	t.Parallel()
+	ctx := namespaces.WithNamespace(context.Background(), "buildkit-test")
+	cm := newNativeCacheManager(ctx, t)
+
+	payload := bytes.Repeat([]byte("a"), 4096)
+	for range 4 {
+		createReleasedSizedRef(ctx, t, cm, payload)
+	}
+
+	pruneCtx, cancel := context.WithCancelCause(ctx)
+	defer cancel(errors.WithStack(context.Canceled))
+
+	ch := make(chan client.UsageInfo)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		first := true
+		for range ch {
+			if first {
+				first = false
+				cancel(errors.WithStack(context.Canceled))
+			}
+		}
+	}()
+
+	err := cm.Prune(pruneCtx, ch, client.PruneInfo{MaxUsedSpace: 1})
+	close(ch)
+	<-done
+	require.ErrorIs(t, err, context.Canceled)
+
+	_, current, last := cm.GCAnalytics.GetStats()
+	require.Nil(t, current)
+	require.NotNil(t, last)
+	require.False(t, last.Success)
+	require.GreaterOrEqual(t, last.ClearedRecords, int64(1))
+
+	_, err = cm.DiskUsage(ctx, client.DiskUsageInfo{})
+	require.NoError(t, err)
+}
+
+// earth-specific: passing a nil channel in gcMode must not deadlock.
+func TestPruneGCModeNilChannel(t *testing.T) {
+	t.Parallel()
+	ctx := namespaces.WithNamespace(context.Background(), "buildkit-test")
+	cm := newNativeCacheManager(ctx, t)
+
+	payload := bytes.Repeat([]byte("b"), 4096)
+	for range 2 {
+		createReleasedSizedRef(ctx, t, cm, payload)
+	}
+
+	err := cm.Prune(ctx, nil, client.PruneInfo{MaxUsedSpace: 1})
+	require.NoError(t, err)
+
+	_, current, last := cm.GCAnalytics.GetStats()
+	require.Nil(t, current)
+	require.NotNil(t, last)
+	require.True(t, last.Success)
+	require.GreaterOrEqual(t, last.ClearedRecords, int64(1))
+}
+
 func TestPrune(t *testing.T) {
 	t.Parallel()
 	ctx := namespaces.WithNamespace(context.Background(), "buildkit-test")
