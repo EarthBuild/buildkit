@@ -240,20 +240,16 @@ func (cli *GitCLI) Run(ctx context.Context, args ...string) (_ []byte, err error
 
 			"LC_ALL=C", // Ensure consistent output.
 		}
-<<<<<<< main
-
 		// earthly-specific
 		if logLevel >= GitLogLevelTrace {
 			cmd.Env = append(cmd.Env, "GIT_TRACE=1")
 		}
 
-=======
 		for _, ev := range proxyEnvVars {
 			if v, ok := os.LookupEnv(ev); ok {
 				cmd.Env = append(cmd.Env, ev+"="+v)
 			}
 		}
->>>>>>> v0.19.0
 		if cli.sshAuthSock != "" {
 			cmd.Env = append(cmd.Env, "SSH_AUTH_SOCK="+cli.sshAuthSock)
 		}

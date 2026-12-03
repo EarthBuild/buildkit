@@ -41,15 +41,6 @@ jobs:
       includes: ${{ steps.set.outputs.includes }}
     steps:
       -
-<<<<<<< main
-        name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
-      -
-        name: Expose GitHub Runtime
-        uses: crazy-max/ghaction-github-runtime@3cb05d89e1f492524af3d41a1c98c83bc3025124  # v3.1.0
-      -
-=======
->>>>>>> v0.19.0
         name: Set up QEMU
         uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130  # v3.7.0
       -
@@ -92,11 +83,7 @@ jobs:
             });
       -
         name: Build
-<<<<<<< main
-        uses: docker/bake-action@3acf805d94d93a86cce4ca44798a76464a75b88c  # v6.9.0
-=======
-        uses: docker/bake-action@v6
->>>>>>> v0.19.0
+        uses: docker/bake-action@5be5f02ff8819ecd3092ea6b2e6261c31774f2b4  # v6.10.0
         with:
           provenance: false
           targets: integration-tests-base
@@ -165,11 +152,7 @@ jobs:
           buildkitd-flags: --debug
       -
         name: Build test image
-<<<<<<< main
-        uses: docker/bake-action@3acf805d94d93a86cce4ca44798a76464a75b88c  # v6.9.0
-=======
-        uses: docker/bake-action@v6
->>>>>>> v0.19.0
+        uses: docker/bake-action@5be5f02ff8819ecd3092ea6b2e6261c31774f2b4  # v6.10.0
         with:
           provenance: false
           targets: integration-tests
