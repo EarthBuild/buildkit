@@ -348,12 +348,8 @@ func main() {
 			return err
 		}
 
-<<<<<<< origin/main
 		shutdownCh := make(chan struct{})
-		controller, err := newController(c, &cfg, shutdownCh)
-=======
-		controller, err := newController(ctx, c, &cfg)
->>>>>>> v0.18.2
+		controller, err := newController(ctx, c, &cfg, shutdownCh)
 		if err != nil {
 			return err
 		}
@@ -424,7 +420,7 @@ func main() {
 		case <-ctx.Done():
 			err = context.Cause(ctx)
 		case <-shutdownCh:
-			cancelReg(errors.WithStack(context.Canceled))
+			cancel(errors.WithStack(context.Canceled))
 			err = nil
 		}
 
@@ -818,18 +814,13 @@ func serverCredentials(cfg config.TLSConfig) (*tls.Config, error) {
 	return tlsConf, nil
 }
 
-<<<<<<< origin/main
-func newController(c *cli.Context, cfg *config.Config, shutdownCh chan struct{}) (*control.Controller, error) {
+func newController(ctx context.Context, c *cli.Context, cfg *config.Config, shutdownCh chan struct{}) (*control.Controller, error) {
 	sessionManager, err := session.NewManager(&session.ManagerOpt{
 		HealthFrequency:       cfg.Health.Frequency,
 		HealthAllowedFailures: cfg.Health.AllowedFailures,
 		HealthTimeout:         cfg.Health.Timeout,
 		ShutdownCh:            shutdownCh,
 	})
-=======
-func newController(ctx context.Context, c *cli.Context, cfg *config.Config) (*control.Controller, error) {
-	sessionManager, err := session.NewManager()
->>>>>>> v0.18.2
 	if err != nil {
 		return nil, err
 	}
