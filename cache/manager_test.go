@@ -857,6 +857,27 @@ func TestSetBlob(t *testing.T) {
 	// snap.SetBlob()
 }
 
+// earth-specific: a GetDiskStat failure must not leave a GC analytics run
+// (and its forwarding goroutine) open, or a later run's End nil-panics.
+func TestPruneDiskStatErrorLeavesNoGCRun(t *testing.T) {
+	t.Parallel()
+	ctx := namespaces.WithNamespace(context.Background(), "buildkit-test")
+
+	co, cleanup, err := newCacheManager(ctx, t, cmOpt{})
+	require.NoError(t, err)
+	t.Cleanup(cleanup)
+	cm := co.manager.(*cacheManager)
+
+	// Point GetDiskStat at a path that cannot be stat'd.
+	cm.root = filepath.Join(t.TempDir(), "missing")
+
+	err = cm.Prune(ctx, make(chan client.UsageInfo, 1), client.PruneInfo{MinFreeSpace: 1})
+	require.Error(t, err)
+
+	_, current, _ := cm.GCAnalytics.GetStats()
+	require.Nil(t, current, "GC analytics run left open after GetDiskStat error")
+}
+
 func TestPrune(t *testing.T) {
 	t.Parallel()
 	ctx := namespaces.WithNamespace(context.Background(), "buildkit-test")

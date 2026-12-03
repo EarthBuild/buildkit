@@ -1050,21 +1050,9 @@ func (cm *cacheManager) pruneOnce(ctx context.Context, ch chan client.UsageInfo,
 		check = c
 	}
 
-	// earthly-specific: create an intermediate channel which is used to
-	// collect GC-related metrics.
-	interCh := ch
 	totalSize := int64(0)
-<<<<<<< origin/main
-	success := true
-	gcMode := (opt.KeepBytes != 0)
-	doneCh := make(chan struct{})
-	if gcMode {
-		totalRecords := int64(0)
-||||||| v0.16.0
-	if opt.KeepBytes != 0 {
-=======
+	totalRecords := int64(0)
 	if opt.MaxUsedSpace != 0 || opt.ReservedSpace != 0 || opt.MinFreeSpace != 0 {
->>>>>>> v0.17.3
 		du, err := cm.DiskUsage(ctx, client.DiskUsageInfo{})
 		if err != nil {
 			return err
@@ -1076,8 +1064,27 @@ func (cm *cacheManager) pruneOnce(ctx context.Context, ch chan client.UsageInfo,
 			totalSize += ui.Size
 		}
 		totalRecords = int64(len(du))
+	}
 
-<<<<<<< origin/main
+	var dstat disk.DiskStat
+	if opt.MinFreeSpace != 0 {
+		dstat, err = disk.GetDiskStat(cm.root)
+		if err != nil {
+			return err
+		}
+	}
+	keepBytes := calculateKeepBytes(totalSize, dstat, opt)
+
+	// earthly-specific: create an intermediate channel which is used to
+	// collect GC-related metrics. Nothing below may return early: the
+	// analytics run and forwarding goroutine are closed out at the end.
+	interCh := ch
+	success := true
+	// earth-specific: GC analytics mirror upstream's "gc mode" test
+	// (cm.prune runs in gc mode only when keepBytes != 0).
+	gcMode := keepBytes != 0
+	doneCh := make(chan struct{})
+	if gcMode {
 		cm.GCAnalytics.Start(totalRecords, totalSize)
 		interCh = make(chan client.UsageInfo, 1)
 		go func() {
@@ -1102,25 +1109,13 @@ func (cm *cacheManager) pruneOnce(ctx context.Context, ch chan client.UsageInfo,
 			}
 		}()
 	}
-	retErr := cm.prune(ctx, interCh, pruneOpt{
-||||||| v0.16.0
-	return cm.prune(ctx, ch, pruneOpt{
-=======
-	var dstat disk.DiskStat
-	if opt.MinFreeSpace != 0 {
-		dstat, err = disk.GetDiskStat(cm.root)
-		if err != nil {
-			return err
-		}
-	}
 
-	return cm.prune(ctx, ch, pruneOpt{
->>>>>>> v0.17.3
+	retErr := cm.prune(ctx, interCh, pruneOpt{
 		filter:       filter,
 		all:          opt.All,
 		checkShared:  check,
 		keepDuration: opt.KeepDuration,
-		keepBytes:    calculateKeepBytes(totalSize, dstat, opt),
+		keepBytes:    keepBytes,
 		totalSize:    totalSize,
 	})
 	if retErr != nil {

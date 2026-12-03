@@ -225,11 +225,14 @@ func debugSchedulerNewFunc(e *edge, p pipeReceiver) {
 	}
 }
 
-func debugSchedulerInconsistentGraphState(ee Edge) {
+func debugSchedulerInconsistentGraphState(ee Edge, desiredState edgeStatusType) {
 	bklog.G(context.TODO()).
 		WithField("edge_vertex_name", ee.Vertex.Name()).
 		WithField("edge_vertex_digest", ee.Vertex.Digest()).
 		WithField("edge_index", ee.Index).
+		// earth-specific: always log desired_state and recent digest history (ADR-003).
+		WithField("desired_state", desiredState).
+		WithField("actives_history", dgstTrackerInst.String()).
 		Error("failed to get edge: inconsistent graph state")
 }
 
