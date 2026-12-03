@@ -420,7 +420,7 @@ func main() {
 		case <-ctx.Done():
 			err = context.Cause(ctx)
 		case <-shutdownCh:
-			cancelReg(errors.WithStack(context.Canceled))
+			cancel(errors.WithStack(context.Canceled))
 			err = nil
 		}
 
