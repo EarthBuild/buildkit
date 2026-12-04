@@ -1,6 +1,6 @@
 # EarthBuild Custom Patches (MADR-Lite)
 
-Baseline: `moby/buildkit` **`v0.18.2`**
+Baseline: `moby/buildkit` **`v0.19.0`**
 
 ## Active Patches
 
