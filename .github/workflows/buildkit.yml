@@ -167,8 +167,35 @@ jobs:
         env:
           GOVULNCHECK_FORMAT: sarif
       -
+        # earth-specific: SARIF mode exits 0 whatever it finds, so list findings in the job summary
+        name: Summarize findings
+        run: |
+          jq -r '
+            def cell: gsub("\\|"; "\\|") | gsub("\n"; " ") | if length > 200 then .[:200] + "..." else . end;
+            .runs[0] as $run
+            | ($run.tool.driver.rules | map({key: .id, value: (.shortDescription.text | sub("^\\[[^]]*\\] "; ""))}) | from_entries) as $rules
+            | ($run.results // []) as $res
+            | ($res | map(select(.level == "error")) | sort_by(.ruleId)) as $called
+            | "## govulncheck",
+              "",
+              "| Level | Meaning | Advisories |",
+              "| --- | --- | --- |",
+              "| error | vulnerable symbol is called | \($called | length) |",
+              "| warning | vulnerable package is imported, symbol not called | \($res | map(select(.level == "warning")) | length) |",
+              "| note | vulnerable module is required, package not imported | \($res | map(select(.level == "note")) | length) |",
+              "",
+              "### Called",
+              "",
+              "| Advisory | Summary | Detail |",
+              "| --- | --- | --- |",
+              ($called[] | "| [\(.ruleId)](https://pkg.go.dev/vuln/\(.ruleId)) | \($rules[.ruleId] // "" | cell) | \(.message.text | cell) |")
+          ' "${DESTDIR}/govulncheck.out" >> "$GITHUB_STEP_SUMMARY"
+          called=$(jq '[.runs[0].results // [] | .[] | select(.level == "error")] | length' "${DESTDIR}/govulncheck.out")
+          echo "::warning title=govulncheck::${called} advisories with called vulnerable symbols (see job summary)"
+      -
         name: Upload SARIF report
-        if: ${{ github.ref == 'refs/heads/master' && github.repository == 'moby/buildkit' }}
+        # earth-specific: upload to EarthBuild/buildkit code scanning from the default branch (daily schedule, workflow_dispatch)
+        if: ${{ github.ref == 'refs/heads/main' && github.repository == 'EarthBuild/buildkit' }}
         uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6  # v3
         with:
           sarif_file: ${{ env.DESTDIR }}/govulncheck.out
