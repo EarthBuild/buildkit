@@ -1075,7 +1075,6 @@ func (cm *cacheManager) prune(ctx context.Context, ch chan client.UsageInfo, opt
 	}
 	keepBytes := calculateKeepBytes(totalSize, dstat, opt)
 
-<<<<<<< main
 	// earthly-specific: create an intermediate channel which is used to
 	// collect GC-related metrics. Nothing below may return early: the
 	// analytics run and forwarding goroutine are closed out at the end.
@@ -1095,34 +1094,36 @@ func (cm *cacheManager) prune(ctx context.Context, ch chan client.UsageInfo, opt
 				cm.GCAnalytics.End(success, clearedRecords, clearedSize)
 				close(doneCh)
 			}()
-			for {
-				select {
-				case <-ctx.Done():
-					return
-				case ui, ok := <-interCh:
-					if !ok {
-						return
-					}
+			// earth-specific: drain interCh until closed so pruneOnce never
+			// blocks holding cm.mu/cr.mu on ctx cancel, and End sees the final
+			// success value (upstream Prune callers drain ch until return).
+			for ui := range interCh {
+				if ch != nil {
 					ch <- ui
-					clearedRecords++
-					clearedSize += ui.Size
 				}
+				clearedRecords++
+				clearedSize += ui.Size
 			}
 		}()
 	}
 
-	retErr := cm.prune(ctx, interCh, pruneOpt{
-=======
-	popt := pruneOpt{
->>>>>>> v0.19.0
-		filter:       filter,
-		all:          opt.All,
-		checkShared:  check,
-		keepDuration: opt.KeepDuration,
-		keepBytes:    keepBytes,
-		totalSize:    totalSize,
-<<<<<<< main
-	})
+	retErr := func() error {
+		popt := pruneOpt{
+			filter:       filter,
+			all:          opt.All,
+			checkShared:  check,
+			keepDuration: opt.KeepDuration,
+			keepBytes:    keepBytes,
+			totalSize:    totalSize,
+		}
+		for {
+			releasedSize, releasedCount, err := cm.pruneOnce(ctx, interCh, popt)
+			if err != nil || releasedCount == 0 {
+				return err
+			}
+			popt.totalSize -= releasedSize
+		}
+	}()
 	if retErr != nil {
 		success = false
 	}
@@ -1131,16 +1132,6 @@ func (cm *cacheManager) prune(ctx context.Context, ch chan client.UsageInfo, opt
 		<-doneCh
 	}
 	return retErr
-=======
-	}
-	for {
-		releasedSize, releasedCount, err := cm.pruneOnce(ctx, ch, popt)
-		if err != nil || releasedCount == 0 {
-			return err
-		}
-		popt.totalSize -= releasedSize
-	}
->>>>>>> v0.19.0
 }
 
 func calculateKeepBytes(totalSize int64, dstat disk.DiskStat, opt client.PruneInfo) int64 {

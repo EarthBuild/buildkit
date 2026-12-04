@@ -15,12 +15,7 @@ import (
 	"syscall"
 	"time"
 
-<<<<<<< main
-	"github.com/containerd/containerd/mount"
-=======
 	"github.com/containerd/containerd/v2/core/mount"
-	"github.com/containerd/containerd/v2/defaults"
->>>>>>> v0.19.0
 	"github.com/distribution/reference"
 	"github.com/docker/docker/pkg/idtools"
 	apitypes "github.com/moby/buildkit/api/types"
