@@ -1,6 +1,6 @@
 # EarthBuild Custom Patches (MADR-Lite)
 
-Baseline: `moby/buildkit` **`v0.19.0`**
+Baseline: `moby/buildkit` **`v0.20.2`**
 
 ## Active Patches
 
@@ -28,4 +28,6 @@ Baseline: `moby/buildkit` **`v0.19.0`**
 - **`snapshot/diffapply_linux.go`**: Keep `uint64(stat.Dev)` & `Rdev: 0`; linux/mips64 `Stat_t.Dev`/`Rdev` are `uint32`, upstream form fails to compile there.
 - **Fork-delta check**: `git diff --no-ext-diff <base> <fork>` vs `git diff --no-ext-diff <target> <layer2>` (excl. `vendor/`, `*.pb.go`, `go.sum`); every difference intentional.
 - **Protos (`v0.17.3`, gogoproto removed `1a3fc0aa1`)**: fork `.proto` need full `option go_package = "github.com/moby/buildkit/<pkg>"` (`;earthly_registry_v1` keeps the registry Go package name); no `gogoproto.*` options (`google.protobuf.Timestamp` -> `timestamppb`); no `//go:generate protoc` stubs, `make generated-files` finds every `*.proto`. Generated renames to port: enum `X` -> `Msg_X`, `GetSize_` -> `GetSize`, `Size_:` -> `Size:`, `_Svc_serviceDesc` -> `Svc_ServiceDesc`, `Mount.Input`/`Output` are `int64` (`int64(pb.Empty)`).
+- **Worker/executor args (`v0.20.2`, CDI)**: fork-only `runc.NewWorkerOpt` args (`hooks`, `sampleFrequency`) stay last; upstream-added args (`cdiManager`) go in upstream's position so call sites diff minimally. Same for `runcexecutor.Opt`/struct fields: upstream field + fork field, both kept.
+- **Upstream unpins (`@main`)**: upstream sometimes swaps a SHA pin for a branch (`13d1368a2`, `docs-upstream.yml`); auto-merges silently. Re-pin to the branch's commit as of the upstream change.
 - **Markers**: New fork-only code -> `// earth-specific: <why>`; leave legacy `earthly-specific` markers.
