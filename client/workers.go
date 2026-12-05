@@ -18,6 +18,7 @@ type WorkerInfo struct {
 	Platforms       []ocispecs.Platform `json:"platforms"`
 	GCPolicy        []PruneInfo         `json:"gcPolicy"`
 	BuildkitVersion BuildkitVersion     `json:"buildkitVersion"`
+<<<<<<< main
 
 	// Earthly-specific.
 	ParallelismCurrent int `json:"parallelismCurrent"`
@@ -51,6 +52,10 @@ type GCAnalytics struct {
 	LastNumRecordsCleared int64
 	LastSizeCleared       int64
 	LastSuccess           bool
+||||||| v0.19.0
+=======
+	CDIDevices      []CDIDevice         `json:"cdiDevices"`
+>>>>>>> v0.20.2
 }
 
 // ListWorkers lists all active workers
@@ -90,6 +95,7 @@ func (c *Client) ListWorkers(ctx context.Context, opts ...ListWorkersOption) ([]
 			Platforms:       pb.ToSpecPlatforms(w.Platforms),
 			GCPolicy:        fromAPIGCPolicy(w.GCPolicy),
 			BuildkitVersion: fromAPIBuildkitVersion(w.BuildkitVersion),
+<<<<<<< main
 
 			ParallelismCurrent: int(w.ParallelismCurrent),
 			ParallelismMax:     int(w.ParallelismMax),
@@ -117,6 +123,10 @@ func (c *Client) ListWorkers(ctx context.Context, opts ...ListWorkersOption) ([]
 				LastSizeCleared:         w.GetGCAnalytics().GetLastSizeCleared(),
 				LastSuccess:             w.GetGCAnalytics().GetLastSuccess(),
 			},
+||||||| v0.19.0
+=======
+			CDIDevices:      fromAPICDIDevices(w.CDIDevices),
+>>>>>>> v0.20.2
 		})
 	}
 
