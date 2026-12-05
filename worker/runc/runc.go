@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
-	"time"
 
 	"github.com/containerd/containerd/v2/core/diff/apply"
 	ctdmetadata "github.com/containerd/containerd/v2/core/metadata"
@@ -40,7 +39,7 @@ type SnapshotterFactory struct {
 }
 
 // NewWorkerOpt creates a WorkerOpt.
-func NewWorkerOpt(root string, snFactory SnapshotterFactory, rootless bool, processMode oci.ProcessMode, labels map[string]string, idmap *idtools.IdentityMapping, nopt netproviders.Opt, dns *oci.DNSConfig, binary, apparmorProfile string, selinux bool, parallelismSem *semutil.Weighted, traceSocket, defaultCgroupParent string, cdiManager *cdidevices.Manager, hooks []oci.OciHook, sampleFrequency time.Duration) (base.WorkerOpt, error) {
+func NewWorkerOpt(root string, snFactory SnapshotterFactory, rootless bool, processMode oci.ProcessMode, labels map[string]string, idmap *idtools.IdentityMapping, nopt netproviders.Opt, dns *oci.DNSConfig, binary, apparmorProfile string, selinux bool, parallelismSem *semutil.Weighted, traceSocket, defaultCgroupParent string, cdiManager *cdidevices.Manager, earth EarthOpt) (base.WorkerOpt, error) {
 	var opt base.WorkerOpt
 	name := "runc-" + snFactory.Name
 	root = filepath.Join(root, name)
@@ -79,9 +78,9 @@ func NewWorkerOpt(root string, snFactory SnapshotterFactory, rootless bool, proc
 		SELinux:             selinux,
 		TracingSocket:       traceSocket,
 		DefaultCgroupParent: defaultCgroupParent,
-		Hooks:               hooks, // earthly-specific
+		Hooks:               earth.Hooks,           // earthly-specific
+		SampleFrequency:     earth.SampleFrequency, // earthly-specific
 		ResourceMonitor:     rm,
-		SampleFrequency:     sampleFrequency, // earthly-specific
 		CDIManager:          cdiManager,
 	}, np)
 	if err != nil {

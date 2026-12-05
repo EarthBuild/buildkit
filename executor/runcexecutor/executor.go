@@ -58,8 +58,8 @@ type Opt struct {
 	SELinux         bool
 	TracingSocket   string
 	Hooks           []oci.OciHook // earthly-specific
-	ResourceMonitor *resources.Monitor
 	SampleFrequency time.Duration // earthly-specific
+	ResourceMonitor *resources.Monitor
 	CDIManager      *cdidevices.Manager
 }
 
@@ -82,8 +82,8 @@ type runcExecutor struct {
 	selinux          bool
 	tracingSocket    string
 	hooks            []oci.OciHook // earthly-specific
-	resmon           *resources.Monitor
 	sampleFrequency  time.Duration // earthly-specific
+	resmon           *resources.Monitor
 	cdiManager       *cdidevices.Manager
 }
 
@@ -150,9 +150,9 @@ func New(opt Opt, networkProviders map[pb.NetMode]network.Provider) (executor.Ex
 		apparmorProfile:  opt.ApparmorProfile,
 		selinux:          opt.SELinux,
 		tracingSocket:    opt.TracingSocket,
-		hooks:            opt.Hooks, // earthly-specific
-		resmon:           opt.ResourceMonitor,
+		hooks:            opt.Hooks,           // earthly-specific
 		sampleFrequency:  opt.SampleFrequency, // earthly-specific
+		resmon:           opt.ResourceMonitor,
 		cdiManager:       opt.CDIManager,
 	}
 	return w, nil
@@ -278,10 +278,8 @@ func (w *runcExecutor) Run(ctx context.Context, id string, root executor.Mount, 
 	}
 
 	// earthly-specific
-	if len(w.hooks) > 0 {
-		for _, h := range w.hooks {
-			opts = append(opts, oci.WithHook(h))
-		}
+	for _, h := range w.hooks {
+		opts = append(opts, oci.WithHook(h))
 	}
 
 	spec, cleanup, err := oci.GenerateSpec(ctx, meta, mounts, id, resolvConf, hostsFile, namespace, w.cgroupParent, w.processMode, w.idmap, w.apparmorProfile, w.selinux, w.tracingSocket, w.cdiManager, opts...)

@@ -30,6 +30,6 @@ on:
 
 jobs:
   validate:
-    uses: docker/docs/.github/workflows/validate-upstream.yml@0020f7d97b939ce88d26d2c1fe0e0b27116bb59d  # main as of upstream 13d1368a2 (2025-02-03), which tracks main
+    uses: docker/docs/.github/workflows/validate-upstream.yml@0020f7d97b939ce88d26d2c1fe0e0b27116bb59d  # main @ upstream 13d1368a2
     with:
       module-name: moby/buildkit
