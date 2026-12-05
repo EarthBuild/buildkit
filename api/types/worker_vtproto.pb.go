@@ -235,20 +235,6 @@ func (this *WorkerRecord) EqualVT(that *WorkerRecord) bool {
 	if !this.BuildkitVersion.EqualVT(that.BuildkitVersion) {
 		return false
 	}
-<<<<<<< main
-	if this.ParallelismCurrent != that.ParallelismCurrent {
-		return false
-	}
-	if this.ParallelismMax != that.ParallelismMax {
-		return false
-	}
-	if this.ParallelismWaiting != that.ParallelismWaiting {
-		return false
-	}
-	if !this.GCAnalytics.EqualVT(that.GCAnalytics) {
-		return false
-||||||| v0.19.0
-=======
 	if len(this.CDIDevices) != len(that.CDIDevices) {
 		return false
 	}
@@ -265,7 +251,18 @@ func (this *WorkerRecord) EqualVT(that *WorkerRecord) bool {
 				return false
 			}
 		}
->>>>>>> v0.20.2
+	}
+	if this.ParallelismCurrent != that.ParallelismCurrent {
+		return false
+	}
+	if this.ParallelismMax != that.ParallelismMax {
+		return false
+	}
+	if this.ParallelismWaiting != that.ParallelismWaiting {
+		return false
+	}
+	if !this.GCAnalytics.EqualVT(that.GCAnalytics) {
+		return false
 	}
 	return string(this.unknownFields) == string(that.unknownFields)
 }
@@ -485,7 +482,6 @@ func (m *WorkerRecord) MarshalToSizedBufferVT(dAtA []byte) (int, error) {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
-<<<<<<< main
 	if m.GCAnalytics != nil {
 		size, err := m.GCAnalytics.MarshalToSizedBufferVT(dAtA[:i])
 		if err != nil {
@@ -518,8 +514,7 @@ func (m *WorkerRecord) MarshalToSizedBufferVT(dAtA []byte) (int, error) {
 		dAtA[i] = 0x6
 		i--
 		dAtA[i] = 0xa8
-||||||| v0.19.0
-=======
+	}
 	if len(m.CDIDevices) > 0 {
 		for iNdEx := len(m.CDIDevices) - 1; iNdEx >= 0; iNdEx-- {
 			size, err := m.CDIDevices[iNdEx].MarshalToSizedBufferVT(dAtA[:i])
@@ -531,7 +526,6 @@ func (m *WorkerRecord) MarshalToSizedBufferVT(dAtA []byte) (int, error) {
 			i--
 			dAtA[i] = 0x32
 		}
->>>>>>> v0.20.2
 	}
 	if m.BuildkitVersion != nil {
 		size, err := m.BuildkitVersion.MarshalToSizedBufferVT(dAtA[:i])
@@ -983,7 +977,12 @@ func (m *WorkerRecord) SizeVT() (n int) {
 		l = m.BuildkitVersion.SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
 	}
-<<<<<<< main
+	if len(m.CDIDevices) > 0 {
+		for _, e := range m.CDIDevices {
+			l = e.SizeVT()
+			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+		}
+	}
 	if m.ParallelismCurrent != 0 {
 		n += 2 + protohelpers.SizeOfVarint(uint64(m.ParallelismCurrent))
 	}
@@ -1066,14 +1065,6 @@ func (m *GCAnalytics) SizeVT() (n int) {
 	}
 	if m.LastSuccess {
 		n += 3
-||||||| v0.19.0
-=======
-	if len(m.CDIDevices) > 0 {
-		for _, e := range m.CDIDevices {
-			l = e.SizeVT()
-			n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
-		}
->>>>>>> v0.20.2
 	}
 	n += len(m.unknownFields)
 	return n
@@ -1452,7 +1443,40 @@ func (m *WorkerRecord) UnmarshalVT(dAtA []byte) error {
 				return err
 			}
 			iNdEx = postIndex
-<<<<<<< main
+		case 6:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field CDIDevices", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return protohelpers.ErrIntOverflow
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return protohelpers.ErrInvalidLength
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return protohelpers.ErrInvalidLength
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.CDIDevices = append(m.CDIDevices, &CDIDevice{})
+			if err := m.CDIDevices[len(m.CDIDevices)-1].UnmarshalVT(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
 		case 101:
 			if wireType != 0 {
 				return fmt.Errorf("proto: wrong wireType = %d for field ParallelismCurrent", wireType)
@@ -1978,43 +2002,6 @@ func (m *GCAnalytics) UnmarshalVT(dAtA []byte) error {
 				}
 			}
 			m.LastSuccess = bool(v != 0)
-||||||| v0.19.0
-=======
-		case 6:
-			if wireType != 2 {
-				return fmt.Errorf("proto: wrong wireType = %d for field CDIDevices", wireType)
-			}
-			var msglen int
-			for shift := uint(0); ; shift += 7 {
-				if shift >= 64 {
-					return protohelpers.ErrIntOverflow
-				}
-				if iNdEx >= l {
-					return io.ErrUnexpectedEOF
-				}
-				b := dAtA[iNdEx]
-				iNdEx++
-				msglen |= int(b&0x7F) << shift
-				if b < 0x80 {
-					break
-				}
-			}
-			if msglen < 0 {
-				return protohelpers.ErrInvalidLength
-			}
-			postIndex := iNdEx + msglen
-			if postIndex < 0 {
-				return protohelpers.ErrInvalidLength
-			}
-			if postIndex > l {
-				return io.ErrUnexpectedEOF
-			}
-			m.CDIDevices = append(m.CDIDevices, &CDIDevice{})
-			if err := m.CDIDevices[len(m.CDIDevices)-1].UnmarshalVT(dAtA[iNdEx:postIndex]); err != nil {
-				return err
-			}
-			iNdEx = postIndex
->>>>>>> v0.20.2
 		default:
 			iNdEx = preIndex
 			skippy, err := protohelpers.Skip(dAtA[iNdEx:])
