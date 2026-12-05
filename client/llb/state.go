@@ -295,12 +295,8 @@ func (s State) Run(ro ...RunOption) ExecState {
 	}
 	exec.secrets = ei.Secrets
 	exec.ssh = ei.SSH
-<<<<<<< main
 	exec.socket = ei.Socket
-||||||| v0.19.0
-=======
 	exec.cdiDevices = ei.CDIDevices
->>>>>>> v0.20.2
 
 	return ExecState{
 		State: s.WithOutput(exec.Output()),

@@ -59,12 +59,8 @@ type Opt struct {
 	TracingSocket   string
 	Hooks           []oci.OciHook // earthly-specific
 	ResourceMonitor *resources.Monitor
-<<<<<<< main
 	SampleFrequency time.Duration // earthly-specific
-||||||| v0.19.0
-=======
 	CDIManager      *cdidevices.Manager
->>>>>>> v0.20.2
 }
 
 var defaultCommandCandidates = []string{"buildkit-runc", "runc"}
@@ -87,12 +83,8 @@ type runcExecutor struct {
 	tracingSocket    string
 	hooks            []oci.OciHook // earthly-specific
 	resmon           *resources.Monitor
-<<<<<<< main
 	sampleFrequency  time.Duration // earthly-specific
-||||||| v0.19.0
-=======
 	cdiManager       *cdidevices.Manager
->>>>>>> v0.20.2
 }
 
 func New(opt Opt, networkProviders map[pb.NetMode]network.Provider) (executor.Executor, error) {
@@ -160,12 +152,8 @@ func New(opt Opt, networkProviders map[pb.NetMode]network.Provider) (executor.Ex
 		tracingSocket:    opt.TracingSocket,
 		hooks:            opt.Hooks, // earthly-specific
 		resmon:           opt.ResourceMonitor,
-<<<<<<< main
 		sampleFrequency:  opt.SampleFrequency, // earthly-specific
-||||||| v0.19.0
-=======
 		cdiManager:       opt.CDIManager,
->>>>>>> v0.20.2
 	}
 	return w, nil
 }
@@ -289,7 +277,6 @@ func (w *runcExecutor) Run(ctx context.Context, id string, root executor.Mount, 
 		}
 	}
 
-<<<<<<< main
 	// earthly-specific
 	if len(w.hooks) > 0 {
 		for _, h := range w.hooks {
@@ -297,12 +284,7 @@ func (w *runcExecutor) Run(ctx context.Context, id string, root executor.Mount, 
 		}
 	}
 
-	spec, cleanup, err := oci.GenerateSpec(ctx, meta, mounts, id, resolvConf, hostsFile, namespace, w.cgroupParent, w.processMode, w.idmap, w.apparmorProfile, w.selinux, w.tracingSocket, opts...)
-||||||| v0.19.0
-	spec, cleanup, err := oci.GenerateSpec(ctx, meta, mounts, id, resolvConf, hostsFile, namespace, w.cgroupParent, w.processMode, w.idmap, w.apparmorProfile, w.selinux, w.tracingSocket, opts...)
-=======
 	spec, cleanup, err := oci.GenerateSpec(ctx, meta, mounts, id, resolvConf, hostsFile, namespace, w.cgroupParent, w.processMode, w.idmap, w.apparmorProfile, w.selinux, w.tracingSocket, w.cdiManager, opts...)
->>>>>>> v0.20.2
 	if err != nil {
 		return nil, err
 	}

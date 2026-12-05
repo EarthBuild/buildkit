@@ -616,17 +616,13 @@ func (c *Controller) ListWorkers(ctx context.Context, r *controlapi.ListWorkersR
 			Platforms:       pb.PlatformsFromSpec(w.Platforms(true)),
 			GCPolicy:        toPBGCPolicy(w.GCPolicy()),
 			BuildkitVersion: toPBBuildkitVersion(w.BuildkitVersion()),
-<<<<<<< main
+			CDIDevices:      toPBCDIDevices(w.CDIManager()),
 
 			ParallelismCurrent: pc,
 			ParallelismMax:     pm,
 			ParallelismWaiting: pw,
 
 			GCAnalytics: gca,
-||||||| v0.19.0
-=======
-			CDIDevices:      toPBCDIDevices(w.CDIManager()),
->>>>>>> v0.20.2
 		})
 	}
 	return resp, nil
