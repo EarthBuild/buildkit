@@ -61,12 +61,8 @@ type ExecOp struct {
 	isValidated bool
 	secrets     []SecretInfo
 	ssh         []SSHInfo
-<<<<<<< main
 	socket      []SocketInfo // earthly-specific
-||||||| v0.19.0
-=======
 	cdiDevices  []CDIDeviceInfo
->>>>>>> v0.20.2
 }
 
 func (e *ExecOp) AddMount(target string, source Output, opt ...MountOption) Output {
@@ -916,12 +912,8 @@ type ExecInfo struct {
 	ProxyEnv       *ProxyEnv
 	Secrets        []SecretInfo
 	SSH            []SSHInfo
-<<<<<<< main
 	Socket         []SocketInfo // earthly-specific
-||||||| v0.19.0
-=======
 	CDIDevices     []CDIDeviceInfo
->>>>>>> v0.20.2
 }
 
 type MountInfo struct {

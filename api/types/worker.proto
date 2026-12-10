@@ -12,7 +12,7 @@ message WorkerRecord {
 	repeated pb.Platform platforms = 3;
 	repeated GCPolicy GCPolicy = 4;
 	BuildkitVersion BuildkitVersion = 5;
-<<<<<<< main
+	repeated CDIDevice CDIDevices = 6;
 
 	// Earthly-specific.
 	int64 parallelismCurrent = 101;
@@ -46,10 +46,6 @@ message GCAnalytics {
 	int64 lastNumRecordsCleared = 18;
 	int64 lastSizeCleared = 19;
 	bool lastSuccess = 20;
-||||||| v0.19.0
-=======
-	repeated CDIDevice CDIDevices = 6;
->>>>>>> v0.20.2
 }
 
 message GCPolicy {

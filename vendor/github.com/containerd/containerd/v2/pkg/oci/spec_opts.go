@@ -22,11 +22,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-<<<<<<< HEAD
-||||||| 8529b1f26
-=======
 	"io"
->>>>>>> origin/main
 	"math"
 	"os"
 	"path/filepath"
@@ -600,16 +596,6 @@ func WithUser(userstr string) SpecOpts {
 		setProcess(s)
 		s.Process.User.AdditionalGids = nil
 		// While the Linux kernel allows the max UID to be MaxUint32 - 2,
-<<<<<<< HEAD
-                // and the OCI Runtime Spec has no definition about the max UID,
-                // the runc implementation is known to require the UID to be <= MaxInt32.
-                //
-                // containerd follows runc's limitation here.
-                //
-                // In future we may relax this limitation to allow MaxUint32 - 2,
-                // or, amend the OCI Runtime Spec to codify the implementation limitation.
-||||||| 8529b1f26
-=======
 		// and the OCI Runtime Spec has no definition about the max UID,
 		// the runc implementation is known to require the UID to be <= MaxInt32.
 		//
@@ -617,7 +603,6 @@ func WithUser(userstr string) SpecOpts {
 		//
 		// In future we may relax this limitation to allow MaxUint32 - 2,
 		// or, amend the OCI Runtime Spec to codify the implementation limitation.
->>>>>>> origin/main
 		const (
 			minUserID  = 0
 			maxUserID  = math.MaxInt32
@@ -647,19 +632,11 @@ func WithUser(userstr string) SpecOpts {
 		switch len(parts) {
 		case 1:
 			v, err := strconv.Atoi(parts[0])
-<<<<<<< HEAD
-			if err != nil || v < minUserID || v > maxUserID {
-				// if we cannot parse as an int32 then try to see if it is a username
-||||||| 8529b1f26
-			if err != nil {
-				// if we cannot parse as a uint they try to see if it is a username
-=======
 			if err != nil {
 				if isErrRange(err) {
 					return fmt.Errorf("invalid USER value %q: uid out of range", userstr)
 				}
 				// Non-numeric user value; treat it as a username.
->>>>>>> origin/main
 				return WithUsername(userstr)(ctx, client, c, s)
 			}
 			if v < minUserID || v > maxUserID {
@@ -673,16 +650,10 @@ func WithUser(userstr string) SpecOpts {
 			)
 			var uid, gid uint32
 			v, err := strconv.Atoi(parts[0])
-<<<<<<< HEAD
-			if err != nil || v < minUserID || v > maxUserID {
-||||||| 8529b1f26
-			if err != nil {
-=======
 			if err != nil {
 				if isErrRange(err) {
 					return fmt.Errorf("invalid USER value %q: uid out of range", userstr)
 				}
->>>>>>> origin/main
 				username = parts[0]
 			} else if v < minUserID || v > maxUserID {
 				return fmt.Errorf("invalid USER value %q: uid out of range", userstr)
@@ -690,16 +661,10 @@ func WithUser(userstr string) SpecOpts {
 				uid = uint32(v)
 			}
 			v, err = strconv.Atoi(parts[1])
-<<<<<<< HEAD
-			if err != nil || v < minGroupID || v > maxGroupID {
-||||||| 8529b1f26
-			if v, err = strconv.Atoi(parts[1]); err != nil {
-=======
 			if err != nil {
 				if isErrRange(err) {
 					return fmt.Errorf("invalid USER value %q: gid out of range", userstr)
 				}
->>>>>>> origin/main
 				groupname = parts[1]
 			} else if v < minGroupID || v > maxGroupID {
 				return fmt.Errorf("invalid USER value %q: gid out of range", userstr)
@@ -1735,37 +1700,6 @@ func WithWindowsNetworkNamespace(ns string) SpecOpts {
 		return nil
 	}
 }
-<<<<<<< HEAD
-||||||| 8529b1f26
-
-// WithCDIDevices injects the requested CDI devices into the OCI specification.
-func WithCDIDevices(devices ...string) SpecOpts {
-	return func(ctx context.Context, _ Client, c *containers.Container, s *Spec) error {
-		if len(devices) == 0 {
-			return nil
-		}
-
-		if err := cdi.Refresh(); err != nil {
-			// We don't consider registry refresh failure a fatal error.
-			// For instance, a dynamically generated invalid CDI Spec file for
-			// any particular vendor shouldn't prevent injection of devices of
-			// different vendors. CDI itself knows better and it will fail the
-			// injection if necessary.
-			log.G(ctx).Warnf("CDI registry refresh failed: %v", err)
-		}
-
-		if _, err := cdi.InjectDevices(s, devices...); err != nil {
-			return fmt.Errorf("CDI device injection failed: %w", err)
-		}
-
-		// One crucial thing to keep in mind is that CDI device injection
-		// might add OCI Spec environment variables, hooks, and mounts as
-		// well. Therefore it is important that none of the corresponding
-		// OCI Spec fields are reset up in the call stack once we return.
-		return nil
-	}
-}
-=======
 
 // maxUserFileBytes caps how much data is read from any user-database file
 // opened via openBoundedUserFile. Real systems keep these files well under
@@ -1821,4 +1755,3 @@ func (l *limitedFile) Read(p []byte) (int, error) {
 	}
 	return n, err
 }
->>>>>>> origin/main
