@@ -29,6 +29,7 @@ import (
 	"github.com/moby/buildkit/frontend/gateway"
 	"github.com/moby/buildkit/identity"
 	"github.com/moby/buildkit/session"
+	sessionexporter "github.com/moby/buildkit/session/exporter"
 	"github.com/moby/buildkit/solver"
 	"github.com/moby/buildkit/solver/llbsolver/provenance"
 	"github.com/moby/buildkit/solver/result"
@@ -36,6 +37,7 @@ import (
 	"github.com/moby/buildkit/util/bklog"
 	"github.com/moby/buildkit/util/compression"
 	"github.com/moby/buildkit/util/entitlements"
+	"github.com/moby/buildkit/util/grpcerrors"
 	"github.com/moby/buildkit/util/leaseutil"
 	"github.com/moby/buildkit/util/progress"
 	"github.com/moby/buildkit/util/tracing"
@@ -44,6 +46,7 @@ import (
 	digest "github.com/opencontainers/go-digest"
 	"github.com/pkg/errors"
 	"golang.org/x/sync/errgroup"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -55,8 +58,9 @@ const (
 const keyEarthlyExporterInstance = "earthly-hack-exporter-instance"
 
 type ExporterRequest struct {
-	Exporters      []exporter.ExporterInstance
-	CacheExporters []RemoteCacheExporter
+	Exporters             []exporter.ExporterInstance
+	CacheExporters        []RemoteCacheExporter
+	EnableSessionExporter bool
 }
 
 type RemoteCacheExporter struct {
@@ -634,6 +638,14 @@ func (s *Solver) Solve(ctx context.Context, id string, sessionID string, req fro
 
 	cacheExporters, inlineCacheExporter := splitCacheExporters(exp.CacheExporters)
 
+	if exp.EnableSessionExporter {
+		exporters, err := s.getSessionExporters(ctx, j.SessionID, len(exp.Exporters), inp)
+		if err != nil {
+			return nil, err
+		}
+		exp.Exporters = append(exp.Exporters, exporters...)
+	}
+
 	var exporterResponse map[string]string
 	exporterResponse, descrefs, err = s.runExporters(ctx, exp.Exporters, inlineCacheExporter, j, cached, inp)
 	if err != nil {
@@ -663,6 +675,59 @@ func (s *Solver) Solve(ctx context.Context, id string, sessionID string, req fro
 	return &client.SolveResponse{
 		ExporterResponse: exporterResponse,
 	}, nil
+}
+
+func (s *Solver) getSessionExporters(ctx context.Context, sessionID string, id int, inp *exporter.Source) ([]exporter.ExporterInstance, error) {
+	timeoutCtx, cancel := context.WithCancelCause(ctx)
+	timeoutCtx, _ = context.WithTimeoutCause(timeoutCtx, 5*time.Second, errors.WithStack(context.DeadlineExceeded))
+	defer func() { cancel(errors.WithStack(context.Canceled)) }()
+
+	caller, err := s.sm.Get(timeoutCtx, sessionID, false)
+	if err != nil {
+		return nil, err
+	}
+
+	client := sessionexporter.NewExporterClient(caller.Conn())
+
+	var ids []string
+	if err := inp.EachRef(func(ref cache.ImmutableRef) error {
+		ids = append(ids, ref.ID())
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+
+	res, err := client.FindExporters(ctx, &sessionexporter.FindExportersRequest{
+		Metadata: inp.Metadata,
+		Refs:     ids,
+	})
+	if err != nil {
+		switch grpcerrors.Code(err) {
+		case codes.Unavailable, codes.Unimplemented:
+			return nil, nil
+		default:
+			return nil, err
+		}
+	}
+
+	w, err := defaultResolver(s.workerController)()
+	if err != nil {
+		return nil, err
+	}
+
+	var out []exporter.ExporterInstance
+	for i, req := range res.Exporters {
+		exp, err := w.Exporter(req.Type, s.sm)
+		if err != nil {
+			return nil, err
+		}
+		expi, err := exp.Resolve(ctx, id+i, req.Attrs)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, expi)
+	}
+	return out, nil
 }
 
 func validateSourcePolicy(pol *spb.Policy) error {
@@ -753,6 +818,7 @@ func runInlineCacheExporter(ctx context.Context, e exporter.ExporterInstance, in
 	return res, done(err)
 }
 
+<<<<<<< main
 func (s *Solver) runExporters(ctx context.Context, exporters []exporter.ExporterInstance, inlineCacheExporter inlineCacheExporter, job *solver.Job, cached *result.Result[solver.CachedResult], inp *result.Result[cache.ImmutableRef]) (exporterResponse map[string]string, descrefs []exporter.DescriptorReference, err error) {
 	// earthly-specific: EarthBuild uses inp.Refs for named outputs without an
 	// ExporterPlatformsKey mapping, which CheckInvalidPlatforms rejects. Skip
@@ -771,6 +837,12 @@ func (s *Solver) runExporters(ctx context.Context, exporters []exporter.Exporter
 		if err != nil {
 			return nil, nil, err
 		}
+=======
+func (s *Solver) runExporters(ctx context.Context, exporters []exporter.ExporterInstance, inlineCacheExporter inlineCacheExporter, job *solver.Job, cached *result.Result[solver.CachedResult], inp *exporter.Source) (exporterResponse map[string]string, descrefs []exporter.DescriptorReference, err error) {
+	warnings, err := verifier.CheckInvalidPlatforms(ctx, inp)
+	if err != nil {
+		return nil, nil, err
+>>>>>>> v0.21.1
 	}
 
 	eg, ctx := errgroup.WithContext(ctx)
@@ -1029,8 +1101,8 @@ func inlineCache(ctx context.Context, ie inlineCacheExporter, res solver.CachedR
 }
 
 func withDescHandlerCacheOpts(ctx context.Context, ref cache.ImmutableRef) context.Context {
-	return solver.WithCacheOptGetter(ctx, func(includeAncestors bool, keys ...interface{}) map[interface{}]interface{} {
-		vals := make(map[interface{}]interface{})
+	return solver.WithCacheOptGetter(ctx, func(includeAncestors bool, keys ...any) map[any]any {
+		vals := make(map[any]any)
 		for _, k := range keys {
 			if key, ok := k.(cache.DescHandlerKey); ok {
 				if handler := ref.DescHandler(digest.Digest(key)); handler != nil {
@@ -1136,7 +1208,7 @@ func supportedEntitlements(ents []string) []entitlements.Entitlement {
 
 func loadEntitlements(b solver.Builder) (entitlements.Set, error) {
 	var ent entitlements.Set = map[entitlements.Entitlement]entitlements.EntitlementsConfig{}
-	err := b.EachValue(context.TODO(), keyEntitlements, func(v interface{}) error {
+	err := b.EachValue(context.TODO(), keyEntitlements, func(v any) error {
 		set, ok := v.(entitlements.Set)
 		if !ok {
 			return errors.Errorf("invalid entitlements %T", v)
@@ -1158,7 +1230,7 @@ func loadEntitlements(b solver.Builder) (entitlements.Set, error) {
 
 func loadSourcePolicy(b solver.Builder) (*spb.Policy, error) {
 	var srcPol spb.Policy
-	err := b.EachValue(context.TODO(), keySourcePolicy, func(v interface{}) error {
+	err := b.EachValue(context.TODO(), keySourcePolicy, func(v any) error {
 		x, ok := v.(*spb.Policy)
 		if !ok {
 			return errors.Errorf("invalid source policy %T", v)
