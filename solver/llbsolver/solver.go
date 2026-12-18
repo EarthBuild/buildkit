@@ -818,8 +818,7 @@ func runInlineCacheExporter(ctx context.Context, e exporter.ExporterInstance, in
 	return res, done(err)
 }
 
-<<<<<<< main
-func (s *Solver) runExporters(ctx context.Context, exporters []exporter.ExporterInstance, inlineCacheExporter inlineCacheExporter, job *solver.Job, cached *result.Result[solver.CachedResult], inp *result.Result[cache.ImmutableRef]) (exporterResponse map[string]string, descrefs []exporter.DescriptorReference, err error) {
+func (s *Solver) runExporters(ctx context.Context, exporters []exporter.ExporterInstance, inlineCacheExporter inlineCacheExporter, job *solver.Job, cached *result.Result[solver.CachedResult], inp *exporter.Source) (exporterResponse map[string]string, descrefs []exporter.DescriptorReference, err error) {
 	// earthly-specific: EarthBuild uses inp.Refs for named outputs without an
 	// ExporterPlatformsKey mapping, which CheckInvalidPlatforms rejects. Skip
 	// the check only when every exporter is client.ExporterEarthly.
@@ -837,12 +836,6 @@ func (s *Solver) runExporters(ctx context.Context, exporters []exporter.Exporter
 		if err != nil {
 			return nil, nil, err
 		}
-=======
-func (s *Solver) runExporters(ctx context.Context, exporters []exporter.ExporterInstance, inlineCacheExporter inlineCacheExporter, job *solver.Job, cached *result.Result[solver.CachedResult], inp *exporter.Source) (exporterResponse map[string]string, descrefs []exporter.DescriptorReference, err error) {
-	warnings, err := verifier.CheckInvalidPlatforms(ctx, inp)
-	if err != nil {
-		return nil, nil, err
->>>>>>> v0.21.1
 	}
 
 	eg, ctx := errgroup.WithContext(ctx)

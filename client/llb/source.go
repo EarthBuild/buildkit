@@ -407,12 +407,12 @@ func MountSSHSock(sshID string) GitOption {
 	})
 }
 
-<<<<<<< main
 func SSHCommand(sshCommand string) GitOption {
 	return gitOptionFunc(func(gi *GitInfo) {
 		gi.SSHCommand = sshCommand
 	})
-=======
+}
+
 // AuthOption can be used with either HTTP or Git sources.
 type AuthOption interface {
 	GitOption
@@ -434,7 +434,6 @@ func AuthHeaderSecret(secretName string) AuthOption {
 			hi.AuthHeaderSecret = secretName
 		}),
 	}
->>>>>>> v0.21.1
 }
 
 // Scratch returns a state that represents an empty filesystem.

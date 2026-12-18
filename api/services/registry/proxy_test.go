@@ -375,7 +375,7 @@ func TestProxyReusesOneConnectionForTwoRequests(t *testing.T) {
 
 	client, dials := tunnel(t, reg)
 
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		if i > 0 {
 			// docker does its own work between a manifest fetch and the blob
 			// fetches that follow. A connection that only survives while
