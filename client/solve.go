@@ -562,14 +562,6 @@ func prepareMounts(opt *SolveOpt) (map[string]fsutil.FS, error) {
 	// merge local mounts and fallback local directories together
 	mounts := make(map[string]fsutil.FS)
 	maps.Copy(mounts, opt.LocalMounts)
-
-	// TODO: earthly-specific hack used to do:
-	//	if localDirs == nil {
-	//		// Earthly specific - skip resolving local dirs found in the definition.
-	//		return nil, nil
-	//	}
-	// inside prepareSyncedDirs, which has been renamed to prepareSyncedFiles, and that code
-	// was moved into prepareMounts, which now also has a LocalMounts above
 	for k, dir := range opt.LocalDirs {
 		mount, err := fsutil.NewFS(dir)
 		if err != nil {
