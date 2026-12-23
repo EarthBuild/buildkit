@@ -561,22 +561,7 @@ func parseCacheOptions(ctx context.Context, isGateway bool, opt SolveOpt) (*cach
 func prepareMounts(opt *SolveOpt) (map[string]fsutil.FS, error) {
 	// merge local mounts and fallback local directories together
 	mounts := make(map[string]fsutil.FS)
-<<<<<<< main
-	for k, mount := range opt.LocalMounts {
-		mounts[k] = mount
-	}
-
-	// TODO: earthly-specific hack used to do:
-	//	if localDirs == nil {
-	//		// Earthly specific - skip resolving local dirs found in the definition.
-	//		return nil, nil
-	//	}
-	// inside prepareSyncedDirs, which has been renamed to prepareSyncedFiles, and that code
-	// was moved into prepareMounts, which now also has a LocalMounts above
-
-=======
 	maps.Copy(mounts, opt.LocalMounts)
->>>>>>> v0.21.1
 	for k, dir := range opt.LocalDirs {
 		mount, err := fsutil.NewFS(dir)
 		if err != nil {

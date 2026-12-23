@@ -505,7 +505,6 @@ github.com/docker/cli/cli/config/configfile
 github.com/docker/cli/cli/config/credentials
 github.com/docker/cli/cli/config/types
 github.com/docker/cli/cli/connhelper/commandconn
-<<<<<<< main
 # github.com/docker/distribution v2.8.2+incompatible
 ## explicit
 github.com/docker/distribution
@@ -545,10 +544,7 @@ github.com/docker/distribution/registry/storage/driver/factory
 github.com/docker/distribution/registry/storage/driver/middleware
 github.com/docker/distribution/uuid
 github.com/docker/distribution/version
-# github.com/docker/docker v27.5.1+incompatible
-=======
 # github.com/docker/docker v28.0.4+incompatible
->>>>>>> v0.21.1
 ## explicit
 github.com/docker/docker/libnetwork/internal/resolvconf
 github.com/docker/docker/libnetwork/resolvconf
@@ -1003,11 +999,7 @@ go.opentelemetry.io/proto/otlp/common/v1
 go.opentelemetry.io/proto/otlp/metrics/v1
 go.opentelemetry.io/proto/otlp/resource/v1
 go.opentelemetry.io/proto/otlp/trace/v1
-<<<<<<< main
 # golang.org/x/crypto v0.40.0
-=======
-# golang.org/x/crypto v0.37.0
->>>>>>> v0.21.1
 ## explicit; go 1.23.0
 golang.org/x/crypto/blowfish
 golang.org/x/crypto/chacha20
@@ -1020,27 +1012,16 @@ golang.org/x/crypto/pkcs12/internal/rc2
 golang.org/x/crypto/ssh
 golang.org/x/crypto/ssh/agent
 golang.org/x/crypto/ssh/internal/bcrypt_pbkdf
-<<<<<<< main
 # golang.org/x/exp v0.0.0-20250711185948-6ae5c78190dc
-=======
-# golang.org/x/exp v0.0.0-20250408133849-7e4ce0ab07d0
->>>>>>> v0.21.1
 ## explicit; go 1.23.0
 golang.org/x/exp/trace
 golang.org/x/exp/trace/internal/tracev1
 golang.org/x/exp/trace/internal/tracev2
 golang.org/x/exp/trace/internal/version
-<<<<<<< main
 # golang.org/x/mod v0.26.0
 ## explicit; go 1.23.0
 golang.org/x/mod/semver
 # golang.org/x/net v0.42.0
-=======
-# golang.org/x/mod v0.24.0
-## explicit; go 1.23.0
-golang.org/x/mod/semver
-# golang.org/x/net v0.39.0
->>>>>>> v0.21.1
 ## explicit; go 1.23.0
 golang.org/x/net/http/httpguts
 golang.org/x/net/http2
@@ -1049,20 +1030,12 @@ golang.org/x/net/idna
 golang.org/x/net/internal/httpcommon
 golang.org/x/net/internal/timeseries
 golang.org/x/net/trace
-<<<<<<< main
 # golang.org/x/sync v0.16.0
-=======
-# golang.org/x/sync v0.13.0
->>>>>>> v0.21.1
 ## explicit; go 1.23.0
 golang.org/x/sync/errgroup
 golang.org/x/sync/semaphore
 golang.org/x/sync/singleflight
-<<<<<<< main
 # golang.org/x/sys v0.34.0
-=======
-# golang.org/x/sys v0.32.0
->>>>>>> v0.21.1
 ## explicit; go 1.23.0
 golang.org/x/sys/cpu
 golang.org/x/sys/unix
@@ -1070,21 +1043,13 @@ golang.org/x/sys/windows
 golang.org/x/sys/windows/registry
 golang.org/x/sys/windows/svc
 golang.org/x/sys/windows/svc/mgr
-<<<<<<< main
 # golang.org/x/text v0.27.0
-=======
-# golang.org/x/text v0.24.0
->>>>>>> v0.21.1
 ## explicit; go 1.23.0
 golang.org/x/text/secure/bidirule
 golang.org/x/text/transform
 golang.org/x/text/unicode/bidi
 golang.org/x/text/unicode/norm
-<<<<<<< main
 # golang.org/x/time v0.12.0
-=======
-# golang.org/x/time v0.11.0
->>>>>>> v0.21.1
 ## explicit; go 1.23.0
 golang.org/x/time/rate
 # google.golang.org/genproto/googleapis/api v0.0.0-20241021214115-324edc3d5d38
@@ -1230,11 +1195,7 @@ kernel.org/pub/linux/libs/security/libcap/psx
 ## explicit; go 1.12
 sigs.k8s.io/yaml
 sigs.k8s.io/yaml/goyaml.v2
-<<<<<<< main
-# tags.cncf.io/container-device-interface v1.0.0
-=======
 # tags.cncf.io/container-device-interface v1.0.1
->>>>>>> v0.21.1
 ## explicit; go 1.20
 tags.cncf.io/container-device-interface/internal/validation
 tags.cncf.io/container-device-interface/internal/validation/k8s

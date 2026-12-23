@@ -240,7 +240,6 @@ func (sm *sshMountInstance) Mount() ([]mount.Mount, func() error, error) {
 	}}, release, nil
 }
 
-<<<<<<< main
 // getMountableSocket is earthly-specific
 func (mm *MountManager) getMountableSocket(ctx context.Context, m *pb.Mount, g session.Group) (cache.Mountable, error) {
 	var caller session.Caller
@@ -262,7 +261,7 @@ func (mm *MountManager) getMountableSocket(ctx context.Context, m *pb.Mount, g s
 type sockMount struct {
 	mount  *pb.Mount
 	caller session.Caller
-	idmap  *idtools.IdentityMapping
+	idmap  *user.IdentityMapping
 }
 
 func (sm *sockMount) Mount(ctx context.Context, readonly bool, g session.Group) (snapshot.Mountable, error) {
@@ -272,7 +271,7 @@ func (sm *sockMount) Mount(ctx context.Context, readonly bool, g session.Group) 
 // sockMountInstance is earthly-specific
 type sockMountInstance struct {
 	sm    *sockMount
-	idmap *idtools.IdentityMapping
+	idmap *user.IdentityMapping
 }
 
 func (sm *sockMountInstance) Mount() ([]mount.Mount, func() error, error) {
@@ -282,16 +281,12 @@ func (sm *sockMountInstance) Mount() ([]mount.Mount, func() error, error) {
 	gid := int(sm.sm.mount.SockOpt.Gid)
 
 	if sm.idmap != nil {
-		identity, err := sm.idmap.ToHost(idtools.Identity{
-			UID: uid,
-			GID: gid,
-		})
+		var err error
+		uid, gid, err = sm.idmap.ToHost(uid, gid)
 		if err != nil {
 			cancel(err)
 			return nil, nil, err
 		}
-		uid = identity.UID
-		gid = identity.GID
 	}
 
 	sock, cleanup, err := socketforward.MountSocket(ctx, sm.sm.caller, socketforward.SocketOpt{
@@ -320,14 +315,11 @@ func (sm *sockMountInstance) Mount() ([]mount.Mount, func() error, error) {
 	}}, release, nil
 }
 
-func (sm *sockMountInstance) IdentityMapping() *idtools.IdentityMapping {
+func (sm *sockMountInstance) IdentityMapping() *user.IdentityMapping {
 	return sm.idmap
 }
 
-func (sm *sshMountInstance) IdentityMapping() *idtools.IdentityMapping {
-=======
 func (sm *sshMountInstance) IdentityMapping() *user.IdentityMapping {
->>>>>>> v0.21.1
 	return sm.idmap
 }
 
@@ -483,16 +475,12 @@ func (mm *MountManager) MountableSSH(ctx context.Context, m *pb.Mount, g session
 	return mm.getSSHMountable(ctx, m, g)
 }
 
-<<<<<<< main
 // earthly-specific
 func (mm *MountManager) MountableSocket(ctx context.Context, m *pb.Mount, g session.Group) (cache.Mountable, error) {
 	return mm.getMountableSocket(ctx, m, g)
 }
 
-func newTmpfs(idmap *idtools.IdentityMapping, opt *pb.TmpfsOpt) cache.Mountable {
-=======
 func newTmpfs(idmap *user.IdentityMapping, opt *pb.TmpfsOpt) cache.Mountable {
->>>>>>> v0.21.1
 	return &tmpfs{idmap: idmap, opt: opt}
 }
 
@@ -533,13 +521,13 @@ func (m *tmpfsMount) IdentityMapping() *user.IdentityMapping {
 }
 
 // earthly-specific hostbind functions
-func newHostBind(source string, idmap *idtools.IdentityMapping) cache.Mountable {
+func newHostBind(source string, idmap *user.IdentityMapping) cache.Mountable {
 	return &hostBind{source: source, idmap: idmap}
 }
 
 type hostBind struct {
 	source string
-	idmap  *idtools.IdentityMapping
+	idmap  *user.IdentityMapping
 }
 
 func (f *hostBind) Mount(ctx context.Context, readonly bool, g session.Group) (snapshot.Mountable, error) {
@@ -549,7 +537,7 @@ func (f *hostBind) Mount(ctx context.Context, readonly bool, g session.Group) (s
 type hostBindMount struct {
 	source   string
 	readonly bool
-	idmap    *idtools.IdentityMapping
+	idmap    *user.IdentityMapping
 }
 
 func (m *hostBindMount) Mount() ([]mount.Mount, func() error, error) {
@@ -566,7 +554,7 @@ func (m *hostBindMount) Mount() ([]mount.Mount, func() error, error) {
 	}}, func() error { return nil }, nil
 }
 
-func (m *hostBindMount) IdentityMapping() *idtools.IdentityMapping {
+func (m *hostBindMount) IdentityMapping() *user.IdentityMapping {
 	return m.idmap
 }
 

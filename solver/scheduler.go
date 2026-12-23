@@ -362,13 +362,8 @@ type pipeFactory struct {
 func (pf *pipeFactory) NewInputRequest(ee Edge, req *edgeRequest) pipeReceiver {
 	target := pf.s.ef.getEdge(ee)
 	if target == nil {
-<<<<<<< main
 		debugSchedulerInconsistentGraphState(ee, req.desiredState)
-		return pf.NewFuncRequest(func(_ context.Context) (interface{}, error) {
-=======
-		debugSchedulerInconsistentGraphState(ee)
 		return pf.NewFuncRequest(func(_ context.Context) (any, error) {
->>>>>>> v0.21.1
 			return nil, errdefs.Internal(errors.Errorf("failed to get edge: inconsistent graph state in edge %s %s %d", ee.Vertex.Name(), ee.Vertex.Digest(), ee.Index))
 		})
 	}

@@ -48,11 +48,8 @@ import (
 	"github.com/moby/buildkit/util/network"
 	"github.com/moby/buildkit/util/progress"
 	"github.com/moby/buildkit/util/progress/controller"
-<<<<<<< main
 	"github.com/moby/buildkit/util/semutil"
-=======
 	"github.com/moby/sys/user"
->>>>>>> v0.21.1
 	digest "github.com/opencontainers/go-digest"
 	ocispecs "github.com/opencontainers/image-spec/specs-go/v1"
 	"github.com/pkg/errors"

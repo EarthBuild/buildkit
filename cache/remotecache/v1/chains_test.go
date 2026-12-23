@@ -103,7 +103,7 @@ func dgst(s string) digest.Digest {
 func addDiamondChain(cc *CacheChains, n int) {
 	prev := cc.Add(outputKey(dgst("a0"), 0))
 	prev.AddResult("", 0, time.Now(), &solver.Remote{})
-	for i := 0; i < n; i++ {
+	for i := range n {
 		b := cc.Add(outputKey(dgst(fmt.Sprintf("b%d", i)), 0))
 		b.LinkFrom(prev, 0, "")
 		c := cc.Add(outputKey(dgst(fmt.Sprintf("c%d", i)), 0))

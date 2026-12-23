@@ -278,18 +278,9 @@ func WithFSSyncDir(id int, outdir string) FSSyncTarget {
 	}
 }
 
-<<<<<<< main
-// NewFSSyncTargetDir allows writing into a directory
-func NewFSSyncTargetDir(outdir string) session.Attachable {
-	return NewFSSyncTarget(&fsSyncTarget{
-		id:     0,
-		outdir: outdir,
-	})
-}
-
 type fileCb func(string, int64)
 
-// NewFSSyncTarget allows writing into an io.WriteCloser; it is earthly-specific
+// NewFSSyncMultiTarget allows writing into an io.WriteCloser; it is earthly-specific
 func NewFSSyncMultiTarget(f func(map[string]string) (io.WriteCloser, error), outdirFunc func(map[string]string) (string, error), progress progressCb, onFile fileCb) session.Attachable {
 	return NewFSSyncTarget(&fsSyncTarget{
 		id:         0,
@@ -300,59 +291,24 @@ func NewFSSyncMultiTarget(f func(map[string]string) (io.WriteCloser, error), out
 	})
 }
 
-func NewFSSyncTarget(targets ...FSSyncTarget) session.Attachable {
-	fs := make(map[int]FileOutputFunc)
-	outdirs := make(map[int]string)
-	outdirFuncs := make(map[int]func(map[string]string) (string, error))
-	progressCBs := make(map[int]progressCb)
-	onFileCBs := make(map[int]fileCb)
-	for _, t := range targets {
-		t := t.target()
-		if t.f != nil {
-			fs[t.id] = t.f
-		}
-		if t.outdir != "" {
-			outdirs[t.id] = t.outdir
-		}
-		if t.outdirFunc != nil {
-			outdirFuncs[t.id] = t.outdirFunc
-		}
-		if t.progress != nil {
-			progressCBs[t.id] = t.progress
-		}
-		if t.onFile != nil {
-			onFileCBs[t.id] = t.onFile
-		}
-	}
-	return &fsSyncAttachable{
-		fs:          fs,
-		outdirs:     outdirs,
-		outdirFuncs: outdirFuncs,
-		progressCBs: progressCBs,
-		onFileCBs:   onFileCBs,
-=======
 func NewFSSyncTarget(targets ...FSSyncTarget) *SyncTarget {
 	st := &SyncTarget{
-		fs:      make(map[int]FileOutputFunc),
-		outdirs: make(map[int]string),
->>>>>>> v0.21.1
+		fs:          make(map[int]FileOutputFunc),
+		outdirs:     make(map[int]string),
+		outdirFuncs: make(map[int]func(map[string]string) (string, error)),
+		progressCBs: make(map[int]progressCb),
+		onFileCBs:   make(map[int]fileCb),
 	}
 	st.Add(targets...)
 	return st
 }
 
-<<<<<<< main
-type fsSyncAttachable struct {
+type SyncTarget struct {
 	fs          map[int]FileOutputFunc
 	outdirs     map[int]string
-	outdirFuncs map[int]func(map[string]string) (string, error)
-	progressCBs map[int]progressCb
-	onFileCBs   map[int]fileCb
-=======
-type SyncTarget struct {
-	fs      map[int]FileOutputFunc
-	outdirs map[int]string
->>>>>>> v0.21.1
+	outdirFuncs map[int]func(map[string]string) (string, error) // earthly-specific
+	progressCBs map[int]progressCb                              // earthly-specific
+	onFileCBs   map[int]fileCb                                  // earthly-specific
 }
 
 var _ session.Attachable = &SyncTarget{}
@@ -365,6 +321,15 @@ func (sp *SyncTarget) Add(targets ...FSSyncTarget) {
 		}
 		if t.outdir != "" {
 			sp.outdirs[t.id] = t.outdir
+		}
+		if t.outdirFunc != nil { // earthly-specific
+			sp.outdirFuncs[t.id] = t.outdirFunc
+		}
+		if t.progress != nil { // earthly-specific
+			sp.progressCBs[t.id] = t.progress
+		}
+		if t.onFile != nil { // earthly-specific
+			sp.onFileCBs[t.id] = t.onFile
 		}
 	}
 }
