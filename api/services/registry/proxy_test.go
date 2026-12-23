@@ -1,4 +1,4 @@
-package earthly_registry_v1 //nolint:revive
+package earthly_registry_v1 //nolint:revive,staticcheck
 
 import (
 	"bytes"
@@ -99,7 +99,7 @@ func pump(conn *net.TCPConn, stream *clientStream) error {
 				// The daemon has finished its request. Tell the far side, but
 				// keep reading the response.
 				stream.closeSend()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					err = nil
 				}
 				errs <- err
@@ -113,7 +113,7 @@ func pump(conn *net.TCPConn, stream *clientStream) error {
 			msg := &ByteMessage{}
 			err := stream.RecvMsg(msg)
 			if err != nil {
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					// The response is complete: signal end-of-body downstream
 					// without discarding anything the daemon still owes us.
 					errs <- conn.CloseWrite()
