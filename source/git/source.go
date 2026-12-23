@@ -92,7 +92,6 @@ func (gs *gitSource) Identifier(scheme, ref string, attrs map[string]string, pla
 			id.KnownSSHHosts = v
 		case pb.AttrMountSSHSock:
 			id.MountSSHSock = v
-<<<<<<< main
 		case pb.AttrGitLFSInclude: // earthly-specific
 			id.LFSInclude = v
 		case pb.AttrGitLogLevel: // earthly-specific
@@ -103,11 +102,8 @@ func (gs *gitSource) Identifier(scheme, ref string, attrs map[string]string, pla
 			id.LogLevel = gitutil.GitLogLevel(l)
 		case pb.AttrGitSSHCommand: // earthly-specific
 			id.SSHCommand = v
-||||||| v0.21.1
-=======
 		case pb.AttrGitChecksum:
 			id.Checksum = v
->>>>>>> v0.22.0
 		}
 	}
 

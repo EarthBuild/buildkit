@@ -18,13 +18,7 @@ require (
 	github.com/containerd/accelerated-container-image v1.2.3
 	github.com/containerd/console v1.0.4
 	github.com/containerd/containerd/api v1.8.0
-<<<<<<< main
 	github.com/containerd/containerd/v2 v2.0.14
-||||||| v0.21.1
-	github.com/containerd/containerd/v2 v2.0.4
-=======
-	github.com/containerd/containerd/v2 v2.0.5
->>>>>>> v0.22.0
 	github.com/containerd/continuity v0.4.5
 	github.com/containerd/errdefs v1.0.0
 	github.com/containerd/fuse-overlayfs-snapshotter/v2 v2.1.1
@@ -179,13 +173,7 @@ require (
 	github.com/hashicorp/errwrap v1.1.0 // indirect
 	github.com/hashicorp/go-retryablehttp v0.7.7 // indirect
 	github.com/kylelemons/godebug v1.1.0 // indirect
-<<<<<<< main
-||||||| v0.21.1
-	github.com/moby/sys/mount v0.3.4 // indirect
-=======
 	github.com/moby/sys/atomicwriter v0.1.0 // indirect
-	github.com/moby/sys/mount v0.3.4 // indirect
->>>>>>> v0.22.0
 	github.com/moby/sys/sequential v0.6.0 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/opencontainers/runtime-tools v0.9.1-0.20221107090550-2e043c6bd626 // indirect
