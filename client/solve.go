@@ -36,6 +36,7 @@ import (
 
 type SolveOpt struct {
 	Exports               []ExportEntry
+	EnableSessionExporter bool
 	LocalDirs             map[string]string // Deprecated: use LocalMounts
 	LocalMounts           map[string]fsutil.FS
 	OCIStores             map[string]content.Store
@@ -152,9 +153,7 @@ func (c *Client) solve(ctx context.Context, def *llb.Definition, runGateway runG
 		}
 
 		contentStores := map[string]content.Store{}
-		for key, store := range cacheOpt.contentStores {
-			contentStores[key] = store
-		}
+		maps.Copy(contentStores, cacheOpt.contentStores)
 		for key, store := range opt.OCIStores {
 			key2 := "oci:" + key
 			if _, ok := contentStores[key2]; ok {
@@ -294,6 +293,7 @@ func (c *Client) solve(ctx context.Context, def *llb.Definition, runGateway runG
 			Exporters:               exports,
 			ExporterDeprecated:      exportDeprecated,
 			ExporterAttrsDeprecated: exportAttrDeprecated,
+			EnableSessionExporter:   opt.EnableSessionExporter,
 			Session:                 s.ID(),
 			Frontend:                opt.Frontend,
 			FrontendAttrs:           frontendAttrs,
@@ -384,7 +384,7 @@ func (c *Client) solve(ctx context.Context, def *llb.Definition, runGateway runG
 		}
 		for _, storePath := range storesToUpdate {
 			names := []ociindex.NameOrTag{ociindex.Tag("latest")}
-			if t, ok := res.ExporterResponse["image.name"]; ok {
+			if t, ok := res.ExporterResponse[exptypes.ExporterImageNameKey]; ok {
 				inp := strings.Split(t, ",")
 				names = make([]ociindex.NameOrTag, len(inp))
 				for i, n := range inp {
@@ -561,6 +561,7 @@ func parseCacheOptions(ctx context.Context, isGateway bool, opt SolveOpt) (*cach
 func prepareMounts(opt *SolveOpt) (map[string]fsutil.FS, error) {
 	// merge local mounts and fallback local directories together
 	mounts := make(map[string]fsutil.FS)
+<<<<<<< main
 	for k, mount := range opt.LocalMounts {
 		mounts[k] = mount
 	}
@@ -573,6 +574,9 @@ func prepareMounts(opt *SolveOpt) (map[string]fsutil.FS, error) {
 	// inside prepareSyncedDirs, which has been renamed to prepareSyncedFiles, and that code
 	// was moved into prepareMounts, which now also has a LocalMounts above
 
+=======
+	maps.Copy(mounts, opt.LocalMounts)
+>>>>>>> v0.21.1
 	for k, dir := range opt.LocalDirs {
 		mount, err := fsutil.NewFS(dir)
 		if err != nil {

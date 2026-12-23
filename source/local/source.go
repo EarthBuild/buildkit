@@ -4,14 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
-	"github.com/moby/buildkit/solver/pb"
-	srctypes "github.com/moby/buildkit/source/types"
-	"github.com/moby/buildkit/util/bklog"
-
-	"github.com/docker/docker/pkg/idtools"
 	"github.com/moby/buildkit/cache"
 	"github.com/moby/buildkit/cache/contenthash"
 	"github.com/moby/buildkit/client"
@@ -19,8 +15,13 @@ import (
 	"github.com/moby/buildkit/session/filesync"
 	"github.com/moby/buildkit/snapshot"
 	"github.com/moby/buildkit/solver"
+	"github.com/moby/buildkit/solver/pb"
 	"github.com/moby/buildkit/source"
+	srctypes "github.com/moby/buildkit/source/types"
+	"github.com/moby/buildkit/util/bklog"
 	"github.com/moby/buildkit/util/progress"
+	"github.com/moby/patternmatcher"
+	"github.com/moby/sys/user"
 	digest "github.com/opencontainers/go-digest"
 	"github.com/pkg/errors"
 	"github.com/tonistiigi/fsutil"
@@ -88,6 +89,18 @@ func (ls *localSource) Identifier(scheme, ref string, attrs map[string]string, p
 			case pb.AttrLocalDifferNone:
 				id.Differ = fsutil.DiffNone
 			}
+		case pb.AttrMetadataTransfer:
+			b, err := strconv.ParseBool(v)
+			if err != nil {
+				return nil, errors.Wrapf(err, "invalid value for local.metadatatransfer %q", v)
+			}
+			id.MetadataOnly = b
+		case pb.AttrMetadataTransferExclude:
+			var exceptions []string
+			if err := json.Unmarshal([]byte(v), &exceptions); err != nil {
+				return nil, err
+			}
+			id.MetadataExceptions = exceptions
 		}
 	}
 
@@ -124,11 +137,20 @@ func (ls *localSourceHandler) CacheKey(ctx context.Context, g session.Group, ind
 		sessionID = id
 	}
 	dt, err := json.Marshal(struct {
-		SessionID       string
-		IncludePatterns []string
-		ExcludePatterns []string
-		FollowPaths     []string
-	}{SessionID: sessionID, IncludePatterns: ls.src.IncludePatterns, ExcludePatterns: ls.src.ExcludePatterns, FollowPaths: ls.src.FollowPaths})
+		SessionID          string
+		IncludePatterns    []string
+		ExcludePatterns    []string
+		FollowPaths        []string
+		MetadataTransfer   bool     `json:",omitempty"`
+		MetadataExceptions []string `json:",omitempty"`
+	}{
+		SessionID:          sessionID,
+		IncludePatterns:    ls.src.IncludePatterns,
+		ExcludePatterns:    ls.src.ExcludePatterns,
+		FollowPaths:        ls.src.FollowPaths,
+		MetadataTransfer:   ls.src.MetadataOnly,
+		MetadataExceptions: ls.src.MetadataExceptions,
+	})
 	if err != nil {
 		return "", "", nil, false, err
 	}
@@ -175,7 +197,11 @@ func (ls *localSourceHandler) snapshotWithAnySession(ctx context.Context, g sess
 }
 
 func (ls *localSourceHandler) snapshot(ctx context.Context, caller session.Caller) (out cache.ImmutableRef, retErr error) {
-	sharedKey := ls.src.Name + ":" + ls.src.SharedKeyHint + ":" + caller.SharedKey() // TODO: replace caller.SharedKey() with source based hint from client(absolute-path+nodeid)
+	metaSfx := ""
+	if ls.src.MetadataOnly {
+		metaSfx = ":metadata"
+	}
+	sharedKey := ls.src.Name + ":" + ls.src.SharedKeyHint + ":" + caller.SharedKey() + metaSfx // TODO: replace caller.SharedKey() with source based hint from client(absolute-path+nodeid)
 
 	var mutable cache.MutableRef
 	sis, err := searchSharedKey(ctx, ls.cm, sharedKey)
@@ -244,17 +270,27 @@ func (ls *localSourceHandler) snapshot(ctx context.Context, caller session.Calle
 		CacheUpdater:    &cacheUpdater{cc, mount.IdentityMapping()},
 		ProgressCb:      newProgressHandler(ctx, "transferring "+ls.src.Name+":"),
 		Differ:          ls.src.Differ,
+		MetadataOnly:    ls.src.MetadataOnly,
+	}
+
+	if opt.MetadataOnly && len(ls.src.MetadataExceptions) > 0 {
+		matcher, err := patternmatcher.New(ls.src.MetadataExceptions)
+		if err != nil {
+			return nil, errors.WithStack(err)
+		}
+		opt.MetadataOnlyFilter = func(p string, _ *fstypes.Stat) bool {
+			v, err := matcher.MatchesOrParentMatches(p)
+			return err == nil && v
+		}
 	}
 
 	if idmap := mount.IdentityMapping(); idmap != nil {
 		opt.Filter = func(p string, stat *fstypes.Stat) bool {
-			identity, err := idmap.ToHost(idtools.Identity{
-				UID: int(stat.Uid),
-				GID: int(stat.Gid),
-			})
+			uid, gid, err := idmap.ToHost(int(stat.Uid), int(stat.Gid))
 			if err != nil {
 				return false
 			}
+<<<<<<< main
 			stat.Uid = uint32(identity.UID)
 			stat.Gid = uint32(identity.GID)
 			// earthly-specific
@@ -262,6 +298,10 @@ func (ls *localSourceHandler) snapshot(ctx context.Context, caller session.Calle
 			// this matches behavior of gitsource, given that umask is 0
 			umode := (stat.Mode & 0700) >> 6
 			stat.Mode = (stat.Mode ^ (stat.Mode & 0777)) | umode | (umode << 3) | (umode << 6)
+=======
+			stat.Uid = uint32(uid)
+			stat.Gid = uint32(gid)
+>>>>>>> v0.21.1
 			return true
 		}
 	}
@@ -324,7 +364,7 @@ func newProgressHandler(ctx context.Context, id string) func(int, bool) {
 
 type cacheUpdater struct {
 	contenthash.CacheContext
-	idmap *idtools.IdentityMapping
+	idmap *user.IdentityMapping
 }
 
 func (cu *cacheUpdater) MarkSupported(bool) {
@@ -334,8 +374,10 @@ func (cu *cacheUpdater) ContentHasher() fsutil.ContentHasher {
 	return contenthash.NewFromStat
 }
 
-const keySharedKey = "local.sharedKey"
-const sharedKeyIndex = keySharedKey + ":"
+const (
+	keySharedKey   = "local.sharedKey"
+	sharedKeyIndex = keySharedKey + ":"
+)
 
 func searchSharedKey(ctx context.Context, store cache.MetadataStore, k string) ([]cacheRefMetadata, error) {
 	var results []cacheRefMetadata
