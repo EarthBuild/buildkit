@@ -278,8 +278,8 @@ func (e *imageExporterInstance) Export(ctx context.Context, src *exporter.Source
 		simpleMd := make(map[string][]byte)
 		mdPrefix := fmt.Sprintf("ref/%s/", k)
 		for mdK, mdV := range src.Metadata {
-			if strings.HasPrefix(mdK, mdPrefix) {
-				simpleMd[strings.TrimPrefix(mdK, mdPrefix)] = mdV
+			if key, ok := strings.CutPrefix(mdK, mdPrefix); ok {
+				simpleMd[key] = mdV
 			}
 		}
 

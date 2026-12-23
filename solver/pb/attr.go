@@ -6,15 +6,11 @@ const AttrAuthHeaderSecret = "git.authheadersecret"
 const AttrAuthTokenSecret = "git.authtokensecret"
 const AttrKnownSSHHosts = "git.knownsshhosts"
 const AttrMountSSHSock = "git.mountsshsock"
-<<<<<<< main
 const AttrGitLFSInclude = "git.lfsinclude" // earthly-specific
 const AttrGitLogLevel = "git.loglevel"     // earthly-specific
 const AttrGitSSHCommand = "git.sshCommand" // earthly-specific
-||||||| v0.21.1
-=======
 const AttrGitChecksum = "git.checksum"
 
->>>>>>> v0.22.0
 const AttrLocalSessionID = "local.session"
 const AttrLocalUniqueID = "local.unique"
 const AttrIncludePatterns = "local.includepattern"
