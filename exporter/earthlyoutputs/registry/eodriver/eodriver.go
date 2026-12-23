@@ -143,8 +143,7 @@ func (d *driver) get(ctx context.Context, path string, offset int64) (io.ReadClo
 		return nil, 0, storagedriver.PathNotFoundError{}
 	}
 	subPath := strings.TrimPrefix(path, "/docker/registry/v2/")
-	if strings.HasPrefix(subPath, "repositories/") {
-		subSubPath := strings.TrimPrefix(subPath, "repositories/")
+	if subSubPath, ok := strings.CutPrefix(subPath, "repositories/"); ok {
 		subSubPathSplit := strings.Split(subSubPath, "/")
 		indexPostImgName := -1
 		for index, part := range subSubPathSplit {
@@ -189,8 +188,7 @@ func (d *driver) get(ctx context.Context, path string, offset int64) (io.ReadClo
 		default:
 			return nil, 0, storagedriver.PathNotFoundError{}
 		}
-	} else if strings.HasPrefix(subPath, "blobs/sha256/") {
-		subSubPath := strings.TrimPrefix(subPath, "blobs/sha256/")
+	} else if subSubPath, ok := strings.CutPrefix(subPath, "blobs/sha256/"); ok {
 		subSubPathSplit := strings.Split(subSubPath, "/")
 		if len(subSubPathSplit) != 3 {
 			return nil, 0, storagedriver.PathNotFoundError{}

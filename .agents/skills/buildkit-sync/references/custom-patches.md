@@ -1,6 +1,6 @@
 # EarthBuild Custom Patches (MADR-Lite)
 
-Baseline: `moby/buildkit` **`v0.21.1`**
+Baseline: `moby/buildkit` **`v0.22.0`**
 
 ## Active Patches
 
@@ -39,6 +39,7 @@ Baseline: `moby/buildkit` **`v0.21.1`**
 - **idtools -> `moby/sys/user` (`v0.21`, `66016a8c6`)**: `idtools.IdentityMapping` -> `user.IdentityMapping`; `idtools.Identity{UID,GID}` args -> int pairs (`ToHost`/`ToContainer` return `uid, gid`); `idtools.MkdirAllAndChown` -> `user.MkdirAllAndChown`. Merge silently drops `vendor/github.com/docker/docker/pkg/idtools` -> fork files importing it break; this sync migrated `exporter/earthlyoutputs/export.go`, `session/localhost/localhost.go`, `solver/llbsolver/mounts/mount.go`, `worker/runc/runc.go`. Future syncs: watch idmap ripples into fork-patched worker/mount/cache files.
 - **Lint `modernize` (`v0.21`, `hack/dockerfiles/lint.Dockerfile`)**: upstream swapped gopls `useany` for `modernize` (+`hostport`, `yield`; dropped `norangeoverfunc`, `undeclaredname`) -> fork code must pass `modernize`. This sync: 16 findings in 7 fork files (`interface{}`->`any` x12, `maps.Copy` x2, range-over-int x2). Future syncs: run `make lint` early; expect `modernize` debt in fork-only code.
 - **Filesync `SyncTarget` (`v0.21`, `571d4112a`)**: upstream `(*SyncTarget).Add` auto-merges copying only `f`/`outdir` -> green build, broken `SAVE ARTIFACT AS LOCAL`. After each filesync merge: check `Add` still copies `outdirFunc`/`progress`/`onFile` (ADR-010); `TestFSSyncMultiTargetOutdirFuncAndCallbacks` fails otherwise.
+- **Git source attrs (`v0.22`, `git.checksum`)**: upstream appends next to fork ADR-005 attrs/caps/`GitInfo` fields/`GitOption` funcs/`Identifier` switch cases -> union conflicts in `solver/pb/attr.go`, `solver/pb/caps.go`, `client/llb/source.go`, `source/git/source.go`. Keep both: fork entries first, upstream after.
 - **`go.mod`/`vendor/` conflicts**: re-resolve `go.mod` (fork pins vs upstream bumps, higher wins), then `make vendor`; never take upstream's side (`v0.21.1` side downgrades `x/net`, `x/sync`, `x/sys`, `selinux` below fork pins, ADR-008).
 
 ## Watch Items
@@ -46,5 +47,5 @@ Baseline: `moby/buildkit` **`v0.21.1`**
 - **Session exporter (`571d4112a`, `v0.21`)**: `Solve` appends session exporters after the frontend returns -> bypasses fork WAIT/END `Export` RPC (`llbBridge.Export` reads `exp` before the append). Inert while `earthbuild` never sets `SolveOpt.EnableSessionExporter`. If enabled: a non-earthly session exporter defeats the all-`ExporterEarthly` `CheckInvalidPlatforms` skip (ADR-010).
 - **`exptypes.ParsePlatforms` (`cc0cb0893`, `v0.21`)**: image config with neither `os` nor `architecture` -> empty normalized platform, not `platforms.DefaultSpec()`. Caller: `exporter/earthlyoutputs/export.go` (single-platform branch).
 - **Prune (`ac123b493`, `v0.21`)**: satisfied `MinFreeSpace`-only policy -> `keepBytes = totalSize` -> fork `gcMode := keepBytes != 0` (`cache/manager.go`) records a GC run clearing 0 records (ADR-004 analytics).
-- **Dockerfile `CONTAINERD_VERSION=v2.0.4`**: test-binary containerd (`binaries-for-test`, integration image), intentionally below ADR-008 module pin.
+- **Dockerfile `CONTAINERD_VERSION=v2.0.4`** (still upstream's at `v0.22.0`): test-binary containerd (`binaries-for-test`, integration image), intentionally below ADR-008 module pin.
 - **Containerised `go test ./...`**: upstream `TestMain` -> `tests.RunMirror()` in `worker/runc`, `worker/containerd` needs a registry -> fails without one (pristine `v0.21.1` too). Compile-only: `go test -exec /bin/true ./...`.
