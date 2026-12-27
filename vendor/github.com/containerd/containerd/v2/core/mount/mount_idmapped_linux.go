@@ -62,8 +62,6 @@ func parseIDMapping(mapping string) (syscall.SysProcIDMap, error) {
 	return retval, nil
 }
 
-<<<<<<< main
-=======
 func parseIDMappingList(mappings string) ([]syscall.SysProcIDMap, error) {
 	var (
 		res     []syscall.SysProcIDMap
@@ -79,7 +77,6 @@ func parseIDMappingList(mappings string) ([]syscall.SysProcIDMap, error) {
 	return res, nil
 }
 
->>>>>>> v0.23.2
 // IDMapMount clones the mount at source to target, applying GID/UID idmapping of the user namespace for target path
 func IDMapMount(source, target string, usernsFd int) (err error) {
 	return IDMapMountWithAttrs(source, target, usernsFd, 0, 0)
