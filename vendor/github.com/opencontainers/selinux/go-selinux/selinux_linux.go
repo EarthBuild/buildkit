@@ -827,7 +827,11 @@ func setKeyLabel(label string) error {
 	if label == "" && errors.Is(err, os.ErrPermission) {
 		return nil
 	}
+<<<<<<< main
 	if errors.Is(err, unix.EACCES) && unix.Getpid() != unix.Gettid() {
+=======
+	if errors.Is(err, unix.EACCES) && unix.Getuid() != unix.Gettid() {
+>>>>>>> v0.23.2
 		return ErrNotTGLeader
 	}
 	return err
