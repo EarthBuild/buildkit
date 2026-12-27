@@ -30,14 +30,10 @@ const (
 	CapSourceGitKnownSSHHosts apicaps.CapID = "source.git.knownsshhosts"
 	CapSourceGitMountSSHSock  apicaps.CapID = "source.git.mountsshsock"
 	CapSourceGitSubdir        apicaps.CapID = "source.git.subdir"
-<<<<<<< main
 	CapSourceGitLFSInclude    apicaps.CapID = "source.git.lfsinclude" // earthly-specific
 	CapSourceGitLogLevel      apicaps.CapID = "source.git.logLevel"   // earthly-specific
 	CapSourceGitSSHCommand    apicaps.CapID = "source.git.sshCommand" // earthly-specific
-||||||| v0.21.1
-=======
 	CapSourceGitChecksum      apicaps.CapID = "source.git.checksum"
->>>>>>> v0.22.0
 
 	CapSourceHTTP         apicaps.CapID = "source.http"
 	CapSourceHTTPAuth     apicaps.CapID = "source.http.auth"
@@ -233,7 +229,6 @@ func init() {
 	})
 
 	Caps.Init(apicaps.Cap{
-<<<<<<< main
 		ID:      CapSourceGitLFSInclude,
 		Enabled: true,
 		Status:  apicaps.CapStatusExperimental,
@@ -247,10 +242,12 @@ func init() {
 
 	Caps.Init(apicaps.Cap{
 		ID:      CapSourceGitSSHCommand,
-||||||| v0.21.1
-=======
+		Enabled: true,
+		Status:  apicaps.CapStatusExperimental,
+	})
+
+	Caps.Init(apicaps.Cap{
 		ID:      CapSourceGitChecksum,
->>>>>>> v0.22.0
 		Enabled: true,
 		Status:  apicaps.CapStatusExperimental,
 	})

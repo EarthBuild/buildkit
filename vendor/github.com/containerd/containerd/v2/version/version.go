@@ -24,13 +24,7 @@ var (
 	Package = "github.com/containerd/containerd/v2"
 
 	// Version holds the complete version number. Filled in at linking time.
-<<<<<<< main
 	Version = "2.0.14+unknown"
-||||||| v0.21.1
-	Version = "2.0.4+unknown"
-=======
-	Version = "2.0.5+unknown"
->>>>>>> v0.22.0
 
 	// Revision is filled with the VCS (e.g. git) revision being used to build
 	// the program at linking time.

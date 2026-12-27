@@ -37,15 +37,15 @@ func (s *server) run(ctx context.Context, l net.Listener, id string) error {
 
 			opts := make(map[string][]string)
 			opts[SocketIDKey] = []string{id}
-			ctx = metadata.NewOutgoingContext(ctx, opts)
+			streamCtx := metadata.NewOutgoingContext(ctx, opts)
 
-			stream, err := client.Proxy(ctx)
+			stream, err := client.Proxy(streamCtx)
 			if err != nil {
 				conn.Close()
 				return err
 			}
 
-			go Copy(ctx, conn, stream, stream.CloseSend)
+			go Copy(streamCtx, conn, stream, stream.CloseSend)
 		}
 	})
 
