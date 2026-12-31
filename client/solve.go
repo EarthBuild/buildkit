@@ -56,7 +56,6 @@ type SolveOpt struct {
 }
 
 type ExportEntry struct {
-<<<<<<< HEAD
 	Type               string
 	Attrs              map[string]string
 	Output             filesync.FileOutputFunc                 // for ExporterOCI, ExporterDocker and ExporterEarthly
@@ -70,18 +69,7 @@ type ExportEntry struct {
 	OnReceiveProgress func(bytes int, done bool) // for ExporterEarthly
 	// OnReceiveFile is called for each file received from the daemon during export
 	OnReceiveFile func(path string, size int64) // for ExporterEarthly
-||||||| v0.23.2
-	Type      string
-	Attrs     map[string]string
-	Output    filesync.FileOutputFunc // for ExporterOCI and ExporterDocker
-	OutputDir string                  // for ExporterLocal
-=======
-	Type        string
-	Attrs       map[string]string
-	Output      filesync.FileOutputFunc // for ExporterOCI and ExporterDocker
-	OutputDir   string                  // for ExporterLocal
-	OutputStore content.Store
->>>>>>> v0.24.0
+	OutputStore   content.Store
 }
 
 type CacheOptionsEntry struct {
@@ -185,22 +173,12 @@ func (c *Client) solve(ctx context.Context, def *llb.Definition, runGateway runG
 				supportFile = true
 			case ExporterOCI, ExporterDocker:
 				supportFile = ex.Output != nil
-<<<<<<< HEAD
-			case ExporterEarthly:
-				supportFile = true
-			}
-			if supportFile && supportDir {
-				return nil, errors.Errorf("both file and directory output is not supported by %s exporter", ex.Type)
-||||||| v0.23.2
-			}
-			if supportFile && supportDir {
-				return nil, errors.Errorf("both file and directory output is not supported by %s exporter", ex.Type)
-=======
 				supportStore = ex.OutputStore != nil || ex.OutputDir != ""
 				if supportFile && supportStore {
 					return nil, errors.Errorf("both file and store output is not supported by %s exporter", ex.Type)
 				}
->>>>>>> v0.24.0
+			case ExporterEarthly:
+				supportFile = true
 			}
 			if !supportFile && ex.Output != nil {
 				return nil, errors.Errorf("output file writer is not supported by %s exporter", ex.Type)

@@ -223,14 +223,11 @@ func (gs *gitSourceHandler) shaToCacheKey(sha, ref string) string {
 	if gs.src.Subdir != "" {
 		key += ":" + gs.src.Subdir
 	}
-<<<<<<< HEAD
 	if gs.src.LFSInclude != "" { // earthly-specific
 		key += ";lfsinclude:" + gs.src.LFSInclude
-||||||| v0.23.2
-=======
+	}
 	if gs.src.SkipSubmodules {
 		key += "(skip-submodules)"
->>>>>>> v0.24.0
 	}
 	return key
 }

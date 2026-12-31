@@ -10,12 +10,8 @@ import (
 	"github.com/moby/buildkit/solver/llbsolver/ops/opsutils"
 	"github.com/moby/buildkit/solver/pb"
 	"github.com/moby/buildkit/source"
-<<<<<<< HEAD
-	"github.com/moby/buildkit/util/semutil"
-||||||| v0.23.2
-=======
 	"github.com/moby/buildkit/util/cachedigest"
->>>>>>> v0.24.0
+	"github.com/moby/buildkit/util/semutil"
 	"github.com/moby/buildkit/worker"
 	digest "github.com/opencontainers/go-digest"
 )

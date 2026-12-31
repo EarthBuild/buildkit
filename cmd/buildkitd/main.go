@@ -21,13 +21,7 @@ import (
 	"github.com/containerd/platforms"
 	sddaemon "github.com/coreos/go-systemd/v22/daemon"
 	"github.com/gofrs/flock"
-<<<<<<< HEAD
-	"github.com/hashicorp/go-multierror"
 	regproxy "github.com/moby/buildkit/api/services/registry"
-||||||| v0.23.2
-	"github.com/hashicorp/go-multierror"
-=======
->>>>>>> v0.24.0
 	"github.com/moby/buildkit/cache/remotecache"
 	"github.com/moby/buildkit/cache/remotecache/azblob"
 	"github.com/moby/buildkit/cache/remotecache/gha"
@@ -363,12 +357,6 @@ func main() {
 			return err
 		}
 
-<<<<<<< HEAD
-		shutdownCh := make(chan struct{})
-		controller, err := newController(ctx, c, &cfg, shutdownCh)
-||||||| v0.23.2
-		controller, err := newController(ctx, c, &cfg)
-=======
 		if c.GlobalBool("save-cache-debug") {
 			db, err := cachedigest.NewDB(filepath.Join(cfg.Root, "cache-debug.db"))
 			if err != nil {
@@ -378,8 +366,8 @@ func main() {
 			defer db.Close()
 		}
 
-		controller, err := newController(ctx, c, &cfg)
->>>>>>> v0.24.0
+		shutdownCh := make(chan struct{})
+		controller, err := newController(ctx, c, &cfg, shutdownCh)
 		if err != nil {
 			return err
 		}
