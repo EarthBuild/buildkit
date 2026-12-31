@@ -2,3 +2,6 @@ reviews:
   path_filters:
     - "!vendor/**"
     - "!**/vendor/**"
+  auto_review:
+    ignore_title_keywords:
+      - "unresolved"
