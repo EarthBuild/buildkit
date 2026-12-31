@@ -184,11 +184,42 @@ func WalkNotEmpty(ctx context.Context, handler Handler, descs ...ocispec.Descrip
 // Exceeding this limit returns an error wrapping
 // [errdefs.ErrResourceExhausted].
 func Dispatch(ctx context.Context, handler Handler, limiter *semaphore.Weighted, descs ...ocispec.Descriptor) error {
+<<<<<<< main
 	if len(descs) == 0 {
 		return nil
 	}
 	if err := ctx.Err(); err != nil {
 		return err
+=======
+	eg, ctx2 := errgroup.WithContext(ctx)
+	for _, desc := range descs {
+		if limiter != nil {
+			if err := limiter.Acquire(ctx, 1); err != nil {
+				return err
+			}
+		}
+
+		eg.Go(func() error {
+			desc := desc
+
+			children, err := handler.Handle(ctx2, desc)
+			if limiter != nil {
+				limiter.Release(1)
+			}
+			if err != nil {
+				if errors.Is(err, ErrSkipDesc) {
+					return nil // don't traverse the children.
+				}
+				return err
+			}
+
+			if len(children) > 0 {
+				return Dispatch(ctx2, handler, limiter, children...)
+			}
+
+			return nil
+		})
+>>>>>>> v0.23.2
 	}
 
 	if limiter == nil {
