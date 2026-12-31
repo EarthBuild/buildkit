@@ -101,7 +101,13 @@ jobs:
           fi
       -
         name: Checkout
+<<<<<<< HEAD
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+||||||| v0.23.2
+        uses: actions/checkout@v4
+=======
+        uses: actions/checkout@v5
+>>>>>>> v0.24.0
       -
         name: Expose GitHub Runtime
         uses: crazy-max/ghaction-github-runtime@3cb05d89e1f492524af3d41a1c98c83bc3025124  # v3.1.0
@@ -151,7 +157,13 @@ jobs:
     steps:
       -
         name: Checkout
+<<<<<<< HEAD
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+||||||| v0.23.2
+        uses: actions/checkout@v4
+=======
+        uses: actions/checkout@v5
+>>>>>>> v0.24.0
       -
         name: Login to DockerHub
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9  # v3.7.0
@@ -189,7 +201,7 @@ jobs:
     steps:
       -
         name: GitHub Release
-        uses: softprops/action-gh-release@da05d552573ad5aba039eaac05058a918a7bf631  # v2.2.2
+        uses: softprops/action-gh-release@72f2c25fcb47643c292f7107632f7a47c1df5cd8  # v2.3.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
