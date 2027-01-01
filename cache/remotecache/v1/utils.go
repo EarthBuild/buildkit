@@ -9,7 +9,6 @@ import (
 
 	cerrdefs "github.com/containerd/errdefs"
 	"github.com/moby/buildkit/solver"
-	"github.com/moby/buildkit/util/bklog"
 	digest "github.com/opencontainers/go-digest"
 	"github.com/pkg/errors"
 )
@@ -118,6 +117,7 @@ type nlink struct {
 	input    int
 	selector string
 }
+<<<<<<< main
 type normalizeState struct {
 	added map[*item]*item
 	links map[*item]map[nlink]map[digest.Digest]struct{}
@@ -277,6 +277,8 @@ func normalizeItem(it *item, state *normalizeState) (*item, error) {
 
 	return it2, nil
 }
+=======
+>>>>>>> v0.25.2
 
 type marshalState struct {
 	layers      []CacheLayer
@@ -339,13 +341,14 @@ func marshalItem(ctx context.Context, it *item, state *marshalState) error {
 	if _, ok := state.recordsByItem[it]; ok {
 		return nil
 	}
+	state.recordsByItem[it] = -1
 
 	rec := CacheRecord{
 		Digest: it.dgst,
-		Inputs: make([][]CacheInput, len(it.links)),
+		Inputs: make([][]CacheInput, len(it.parents)),
 	}
 
-	for i, m := range it.links {
+	for i, m := range it.parents {
 		for l := range m {
 			if err := marshalItem(ctx, l.src, state); err != nil {
 				return err
@@ -354,6 +357,9 @@ func marshalItem(ctx context.Context, it *item, state *marshalState) error {
 			if !ok {
 				return errors.Errorf("invalid source record: %v", l.src)
 			}
+			if idx == -1 {
+				continue
+			}
 			rec.Inputs[i] = append(rec.Inputs[i], CacheInput{
 				Selector:  l.selector,
 				LinkIndex: idx,
@@ -361,14 +367,14 @@ func marshalItem(ctx context.Context, it *item, state *marshalState) error {
 		}
 	}
 
-	if it.result != nil {
-		id := marshalRemote(ctx, it.result, state)
+	if res := it.bestResult(); res != nil {
+		id := marshalRemote(ctx, res.Result, state)
 		if id != "" {
 			idx, ok := state.chainsByID[id]
 			if !ok {
 				return errors.Errorf("parent chainid not found")
 			}
-			rec.Results = append(rec.Results, CacheResult{LayerIndex: idx, CreatedAt: it.resultTime})
+			rec.Results = append(rec.Results, CacheResult{LayerIndex: idx, CreatedAt: res.CreatedAt})
 		}
 	}
 

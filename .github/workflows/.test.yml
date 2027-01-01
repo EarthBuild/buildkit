@@ -31,7 +31,7 @@ on:
         type: string
 
 env:
-  GO_VERSION: "1.24"
+  GO_VERSION: "1.25"
   SETUP_BUILDX_VERSION: "edge"
   SETUP_BUILDKIT_IMAGE: "moby/buildkit:latest"
 
@@ -61,7 +61,11 @@ jobs:
       -
         name: Set outputs
         id: set
+<<<<<<< main
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b  # v7.1.0
+=======
+        uses: actions/github-script@v8
+>>>>>>> v0.25.2
         with:
           script: |
             const yaml = require('js-yaml');

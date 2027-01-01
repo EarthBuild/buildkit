@@ -1,30 +1,41 @@
 # syntax=docker/dockerfile-upstream:master
 
-ARG RUNC_VERSION=v1.3.0
+ARG RUNC_VERSION=v1.3.3
 ARG CONTAINERD_VERSION=v2.1.4
 # CONTAINERD_ALT_VERSION_... defines fallback containerd version for integration tests
 ARG CONTAINERD_ALT_VERSION_20=v2.0.6
 ARG CONTAINERD_ALT_VERSION_17=v1.7.28
 ARG REGISTRY_VERSION=v2.8.3
 ARG ROOTLESSKIT_VERSION=v2.3.5
-ARG CNI_VERSION=v1.7.1
+ARG CNI_VERSION=v1.8.0
 ARG STARGZ_SNAPSHOTTER_VERSION=v0.15.1
 ARG NERDCTL_VERSION=v2.1.2
 ARG DNSNAME_VERSION=v1.3.1
 ARG NYDUS_VERSION=v2.2.4
+<<<<<<< main
 ARG SILO_VERSION=RELEASE.2026-09-16T00-00-00Z
+=======
+ARG MINIO_VERSION=RELEASE.2025-09-07T16-13-09Z
+ARG MINIO_MC_VERSION=RELEASE.2025-08-13T08-35-41Z
+>>>>>>> v0.25.2
 ARG AZURITE_VERSION=3.33.0
 ARG GOTESTSUM_VERSION=v1.9.0
 ARG DELVE_VERSION=v1.23.1
 
-ARG GO_VERSION=1.24
+ARG GO_VERSION=1.25
 ARG ALPINE_VERSION=3.22
-ARG XX_VERSION=1.6.1
+ARG XX_VERSION=1.7.0
 ARG BUILDKIT_DEBUG
 ARG EXPORT_BASE=alpine
 
+<<<<<<< main
 # silo for s3 integration tests
 FROM pgsty/silo:${SILO_VERSION} AS silo
+=======
+# minio for s3 integration tests
+FROM quay.io/minio/minio:${MINIO_VERSION} AS minio
+FROM quay.io/minio/mc:${MINIO_MC_VERSION} AS minio-mc
+>>>>>>> v0.25.2
 
 # xx is a helper for cross-compilation
 FROM --platform=$BUILDPLATFORM tonistiigi/xx:${XX_VERSION} AS xx
@@ -160,10 +171,10 @@ FROM scratch AS cni-plugins-export-squashed
 COPY --from=cni-plugins-export / /
 
 FROM --platform=$BUILDPLATFORM alpine:${ALPINE_VERSION} AS binfmt-filter
-# built from https://github.com/tonistiigi/binfmt/releases/tag/buildkit%2Fv9.2.2-54
-COPY --link --from=tonistiigi/binfmt:buildkit-v9.2.2-54@sha256:e60fbf01e26c75efa816224f4de31c2ef63c5486b20c3e8fa1e5da2aff368ba9 / /out/
+# built from https://github.com/tonistiigi/binfmt/releases/tag/buildkit%2Fv10.0.4-57
+COPY --link --from=tonistiigi/binfmt:buildkit-v10.0.4-57@sha256:370775754cd56094fff210b44968bf15777aed7eb3302df4f7ab2b647630899e / /out/
 WORKDIR /out/
-RUN rm buildkit-qemu-loongarch64 buildkit-qemu-mips64 buildkit-qemu-mips64el
+RUN rm -f buildkit-qemu-loongarch64 buildkit-qemu-mips64 buildkit-qemu-mips64el
 
 FROM scratch AS binaries-linux
 COPY --link --from=runc /usr/bin/runc /buildkit-runc
@@ -200,8 +211,12 @@ FROM scratch AS release
 COPY --link --from=releaser /out/ /
 
 FROM alpine:${ALPINE_VERSION} AS buildkit-export-alpine
+<<<<<<< main
 RUN apk add --no-cache fuse3 git openssh pigz xz iptables ip6tables \
   iptables-legacy \
+=======
+RUN apk add --no-cache fuse3 git openssh openssl pigz xz iptables ip6tables \
+>>>>>>> v0.25.2
   && ln -s fusermount3 /usr/bin/fusermount
 COPY --link examples/buildctl-daemonless/buildctl-daemonless.sh /usr/bin/
 VOLUME /var/lib/buildkit
@@ -212,6 +227,7 @@ RUN apt-get update \
     fuse3 \
     git \
     openssh-client \
+    openssl \
     pigz \
     xz-utils \
     iptables \
@@ -422,7 +438,7 @@ COPY --link --from=binaries / /
 
 FROM buildkit-base AS integration-tests-base
 ENV BUILDKIT_INTEGRATION_ROOTLESS_IDPAIR="1000:1000"
-RUN apk add --no-cache shadow shadow-uidmap sudo vim iptables ip6tables dnsmasq fuse curl git-daemon openssh-client slirp4netns iproute2 \
+RUN apk add --no-cache shadow shadow-uidmap sudo vim iptables ip6tables dnsmasq fuse curl git-daemon openssh-client openssl slirp4netns iproute2 \
   && useradd --create-home --home-dir /home/user --uid 1000 -s /bin/sh user \
   && echo "XDG_RUNTIME_DIR=/run/user/1000; export XDG_RUNTIME_DIR" >> /home/user/.profile \
   && mkdir -m 0700 -p /run/user/1000 \
@@ -450,8 +466,13 @@ ENV GOTESTSUM_FORMAT=standard-verbose
 # gotestsum, gocovmerge, and the gotestsumandcover runner script.
 # Do NOT change this to /out/gotestsum or gotestsumandcover will be missing at test runtime.
 COPY --link --from=gotestsum /out /usr/bin/
+<<<<<<< main
 COPY --link --from=silo /usr/bin/silo /usr/bin/minio
 COPY --link --from=silo /usr/bin/mcli /usr/bin/mc
+=======
+COPY --link --from=minio /usr/bin/minio /usr/bin/
+COPY --link --from=minio-mc /usr/bin/mc /usr/bin/
+>>>>>>> v0.25.2
 COPY --link --from=nydus /out/nydus-static/* /usr/bin/
 COPY --link --from=stargz-snapshotter /out/* /usr/bin/
 COPY --link --from=rootlesskit /rootlesskit /usr/bin/
@@ -475,7 +496,7 @@ VOLUME /var/lib/buildkit
 
 # rootless builds a rootless variant of buildkitd image
 FROM alpine:${ALPINE_VERSION} AS rootless
-RUN apk add --no-cache fuse3 fuse-overlayfs git openssh pigz shadow-uidmap xz
+RUN apk add --no-cache fuse3 fuse-overlayfs git openssh openssl pigz shadow-uidmap xz
 RUN adduser -D -u 1000 user \
   && mkdir -p /run/user/1000 /home/user/.local/tmp /home/user/.local/share/buildkit \
   && chown -R user /run/user/1000 /home/user \

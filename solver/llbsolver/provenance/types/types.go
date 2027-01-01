@@ -1,6 +1,8 @@
 package types
 
 import (
+	"encoding/json"
+	"maps"
 	"slices"
 
 	slsa "github.com/in-toto/in-toto-golang/in_toto/slsa_provenance/common"
@@ -103,33 +105,33 @@ func (ps *ProvenanceSLSA) Validate() error {
 
 type ProvenancePredicateSLSA02 struct {
 	slsa02.ProvenancePredicate
-	Invocation  ProvenanceInvocationSLSA02 `json:"invocation,omitempty"`
+	Invocation  ProvenanceInvocationSLSA02 `json:"invocation"`
 	BuildConfig *BuildConfig               `json:"buildConfig,omitempty"`
 	Metadata    *ProvenanceMetadataSLSA02  `json:"metadata,omitempty"`
 }
 
 type ProvenanceInvocationSLSA02 struct {
-	ConfigSource slsa02.ConfigSource `json:"configSource,omitempty"`
-	Parameters   Parameters          `json:"parameters,omitempty"`
-	Environment  Environment         `json:"environment,omitempty"`
+	ConfigSource slsa02.ConfigSource `json:"configSource"`
+	Parameters   Parameters          `json:"parameters"`
+	Environment  Environment         `json:"environment"`
 }
 
 type ProvenanceMetadataSLSA02 struct {
 	slsa02.ProvenanceMetadata
-	BuildKitMetadata BuildKitMetadata `json:"https://mobyproject.org/buildkit@v1#metadata,omitempty"`
+	BuildKitMetadata BuildKitMetadata `json:"https://mobyproject.org/buildkit@v1#metadata"`
 	Hermetic         bool             `json:"https://mobyproject.org/buildkit@v1#hermetic,omitempty"`
 }
 
 type ProvenancePredicateSLSA1 struct {
 	slsa1.ProvenancePredicate
-	BuildDefinition ProvenanceBuildDefinitionSLSA1 `json:"buildDefinition,omitempty"`
-	RunDetails      ProvenanceRunDetailsSLSA1      `json:"runDetails,omitempty"`
+	BuildDefinition ProvenanceBuildDefinitionSLSA1 `json:"buildDefinition"`
+	RunDetails      ProvenanceRunDetailsSLSA1      `json:"runDetails"`
 }
 
 type ProvenanceBuildDefinitionSLSA1 struct {
 	slsa1.ProvenanceBuildDefinition
-	ExternalParameters ProvenanceExternalParametersSLSA1 `json:"externalParameters,omitempty"`
-	InternalParameters ProvenanceInternalParametersSLSA1 `json:"internalParameters,omitempty"`
+	ExternalParameters ProvenanceExternalParametersSLSA1 `json:"externalParameters"`
+	InternalParameters ProvenanceInternalParametersSLSA1 `json:"internalParameters"`
 }
 
 type ProvenanceRunDetailsSLSA1 struct {
@@ -138,8 +140,8 @@ type ProvenanceRunDetailsSLSA1 struct {
 }
 
 type ProvenanceExternalParametersSLSA1 struct {
-	ConfigSource ProvenanceConfigSourceSLSA1 `json:"configSource,omitempty"`
-	Request      Parameters                  `json:"request,omitempty"`
+	ConfigSource ProvenanceConfigSourceSLSA1 `json:"configSource"`
+	Request      Parameters                  `json:"request"`
 }
 
 type ProvenanceConfigSourceSLSA1 struct {
@@ -151,13 +153,14 @@ type ProvenanceConfigSourceSLSA1 struct {
 type ProvenanceInternalParametersSLSA1 struct {
 	BuildConfig     *BuildConfig `json:"buildConfig,omitempty"`
 	BuilderPlatform string       `json:"builderPlatform"`
+	ProvenanceCustomEnv
 }
 
 type ProvenanceMetadataSLSA1 struct {
 	slsa1.BuildMetadata
-	BuildKitMetadata BuildKitMetadata `json:"buildkit_metadata,omitempty"`
+	BuildKitMetadata BuildKitMetadata `json:"buildkit_metadata"`
 	Hermetic         bool             `json:"buildkit_hermetic,omitempty"`
-	Completeness     BuildKitComplete `json:"buildkit_completeness,omitempty"`
+	Completeness     BuildKitComplete `json:"buildkit_completeness"`
 	Reproducible     bool             `json:"buildkit_reproducible,omitempty"`
 }
 
@@ -173,6 +176,7 @@ type Parameters struct {
 
 type Environment struct {
 	Platform string `json:"platform"`
+	ProvenanceCustomEnv
 }
 
 type BuildKitMetadata struct {
@@ -186,6 +190,8 @@ type BuildKitComplete struct {
 	Request              bool `json:"request"`
 	ResolvedDependencies bool `json:"resolvedDependencies"`
 }
+
+type ProvenanceCustomEnv map[string]any
 
 // ConvertToSLSA02 converts to a SLSA v0.2 provenance predicate.
 func (p *ProvenancePredicateSLSA1) ConvertToSLSA02() *ProvenancePredicateSLSA02 {
@@ -232,7 +238,8 @@ func (p *ProvenancePredicateSLSA1) ConvertToSLSA02() *ProvenancePredicateSLSA02 
 			},
 			Parameters: p.BuildDefinition.ExternalParameters.Request,
 			Environment: Environment{
-				Platform: p.BuildDefinition.InternalParameters.BuilderPlatform,
+				Platform:            p.BuildDefinition.InternalParameters.BuilderPlatform,
+				ProvenanceCustomEnv: p.BuildDefinition.InternalParameters.ProvenanceCustomEnv,
 			},
 		},
 		BuildConfig: p.BuildDefinition.InternalParameters.BuildConfig,
@@ -264,8 +271,9 @@ func (p *ProvenancePredicateSLSA02) ConvertToSLSA1() *ProvenancePredicateSLSA1 {
 			Request: p.Invocation.Parameters,
 		},
 		InternalParameters: ProvenanceInternalParametersSLSA1{
-			BuildConfig:     p.BuildConfig,
-			BuilderPlatform: p.Invocation.Environment.Platform,
+			BuildConfig:         p.BuildConfig,
+			BuilderPlatform:     p.Invocation.Environment.Platform,
+			ProvenanceCustomEnv: p.Invocation.Environment.ProvenanceCustomEnv,
 		},
 	}
 
@@ -304,4 +312,96 @@ func (p *ProvenancePredicateSLSA02) ConvertToSLSA1() *ProvenancePredicateSLSA1 {
 		BuildDefinition: buildDef,
 		RunDetails:      runDetails,
 	}
+}
+
+// MarshalJSON flattens ProvenanceCustomEnv into top level.
+func (p ProvenanceInternalParametersSLSA1) MarshalJSON() ([]byte, error) {
+	type Alias ProvenanceInternalParametersSLSA1
+	base, err := json.Marshal(Alias(p))
+	if err != nil {
+		return nil, err
+	}
+	var m map[string]any
+	if err := json.Unmarshal(base, &m); err != nil {
+		return nil, err
+	}
+	maps.Copy(m, p.ProvenanceCustomEnv)
+	delete(m, "ProvenanceCustomEnv")
+	return json.Marshal(m)
+}
+
+// UnmarshalJSON fills both struct fields and flattened custom env.
+func (p *ProvenanceInternalParametersSLSA1) UnmarshalJSON(data []byte) error {
+	var m map[string]any
+	if err := json.Unmarshal(data, &m); err != nil {
+		return err
+	}
+
+	type Alias ProvenanceInternalParametersSLSA1
+	var a Alias
+	if err := json.Unmarshal(data, &a); err != nil {
+		return err
+	}
+
+	// Unmarshal known struct again to identify its keys
+	structBytes, err := json.Marshal(a)
+	if err != nil {
+		return err
+	}
+	var known map[string]any
+	if err := json.Unmarshal(structBytes, &known); err != nil {
+		return err
+	}
+
+	for k := range known {
+		delete(m, k)
+	}
+
+	*p = ProvenanceInternalParametersSLSA1(a)
+	p.ProvenanceCustomEnv = m
+	return nil
+}
+
+func (p Environment) MarshalJSON() ([]byte, error) {
+	type Alias Environment
+	base, err := json.Marshal(Alias(p))
+	if err != nil {
+		return nil, err
+	}
+	var m map[string]any
+	if err := json.Unmarshal(base, &m); err != nil {
+		return nil, err
+	}
+	maps.Copy(m, p.ProvenanceCustomEnv)
+	delete(m, "ProvenanceCustomEnv")
+	return json.Marshal(m)
+}
+
+func (p *Environment) UnmarshalJSON(data []byte) error {
+	var m map[string]any
+	if err := json.Unmarshal(data, &m); err != nil {
+		return err
+	}
+
+	type Alias Environment
+	var a Alias
+	if err := json.Unmarshal(data, &a); err != nil {
+		return err
+	}
+	// Unmarshal known struct again to identify its keys
+	structBytes, err := json.Marshal(a)
+	if err != nil {
+		return err
+	}
+	var known map[string]any
+	if err := json.Unmarshal(structBytes, &known); err != nil {
+		return err
+	}
+
+	for k := range known {
+		delete(m, k)
+	}
+	*p = Environment(a)
+	p.ProvenanceCustomEnv = m
+	return nil
 }
