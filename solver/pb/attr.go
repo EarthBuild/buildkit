@@ -10,6 +10,7 @@ const AttrGitLFSInclude = "git.lfsinclude" // earthly-specific
 const AttrGitLogLevel = "git.loglevel"     // earthly-specific
 const AttrGitSSHCommand = "git.sshCommand" // earthly-specific
 const AttrGitChecksum = "git.checksum"
+const AttrGitSkipSubmodules = "git.skipsubmodules"
 
 const AttrLocalSessionID = "local.session"
 const AttrLocalUniqueID = "local.unique"

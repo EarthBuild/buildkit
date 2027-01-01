@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"crypto/x509"
+	stderrors "errors"
 	"fmt"
 	"net"
 	"os"
@@ -20,8 +21,13 @@ import (
 	"github.com/containerd/platforms"
 	sddaemon "github.com/coreos/go-systemd/v22/daemon"
 	"github.com/gofrs/flock"
+<<<<<<< HEAD
 	"github.com/hashicorp/go-multierror"
 	regproxy "github.com/moby/buildkit/api/services/registry"
+||||||| v0.23.2
+	"github.com/hashicorp/go-multierror"
+=======
+>>>>>>> v0.24.0
 	"github.com/moby/buildkit/cache/remotecache"
 	"github.com/moby/buildkit/cache/remotecache/azblob"
 	"github.com/moby/buildkit/cache/remotecache/gha"
@@ -47,6 +53,7 @@ import (
 	"github.com/moby/buildkit/util/appdefaults"
 	"github.com/moby/buildkit/util/archutil"
 	"github.com/moby/buildkit/util/bklog"
+	"github.com/moby/buildkit/util/cachedigest"
 	"github.com/moby/buildkit/util/db/boltutil"
 	"github.com/moby/buildkit/util/disk"
 	"github.com/moby/buildkit/util/grpcerrors"
@@ -213,7 +220,7 @@ func main() {
 		},
 		cli.StringSliceFlag{
 			Name:  "allow-insecure-entitlement",
-			Usage: "allows insecure entitlements e.g. network.host, security.insecure",
+			Usage: "allows insecure entitlements e.g. network.host, security.insecure, device",
 		},
 		cli.StringFlag{
 			Name:  "otel-socket-path",
@@ -226,6 +233,10 @@ func main() {
 		cli.StringSliceFlag{
 			Name:  "cdi-spec-dir",
 			Usage: "list of directories to scan for CDI spec files",
+		},
+		cli.BoolFlag{
+			Name:  "save-cache-debug",
+			Usage: "enable saving cache debug info",
 		},
 	)
 	app.Flags = append(app.Flags, appFlags...)
@@ -352,8 +363,23 @@ func main() {
 			return err
 		}
 
+<<<<<<< HEAD
 		shutdownCh := make(chan struct{})
 		controller, err := newController(ctx, c, &cfg, shutdownCh)
+||||||| v0.23.2
+		controller, err := newController(ctx, c, &cfg)
+=======
+		if c.GlobalBool("save-cache-debug") {
+			db, err := cachedigest.NewDB(filepath.Join(cfg.Root, "cache-debug.db"))
+			if err != nil {
+				return errors.Wrap(err, "failed to create cache debug db")
+			}
+			cachedigest.SetDefaultDB(db)
+			defer db.Close()
+		}
+
+		controller, err := newController(ctx, c, &cfg)
+>>>>>>> v0.24.0
 		if err != nil {
 			return err
 		}
@@ -401,6 +427,8 @@ func main() {
 					cfg.Entitlements = append(cfg.Entitlements, e)
 				case "network.host":
 					cfg.Entitlements = append(cfg.Entitlements, e)
+				case "device":
+					cfg.Entitlements = append(cfg.Entitlements, e)
 				default:
 					return errors.Errorf("invalid entitlement : %s", e)
 				}
@@ -439,12 +467,13 @@ func main() {
 	}
 
 	app.After = func(_ *cli.Context) (err error) {
+		var errs []error
 		for _, c := range closers {
 			if e := c(context.TODO()); e != nil {
-				err = multierror.Append(err, e)
+				errs = append(errs, e)
 			}
 		}
-		return err
+		return stderrors.Join(errs...)
 	}
 
 	profiler.Attach(app)
@@ -870,6 +899,7 @@ func newController(ctx context.Context, c *cli.Context, cfg *config.Config, shut
 	if err != nil {
 		return nil, err
 	}
+	cacheStoreForDebug = cacheStorage
 
 	historyDB, err := boltutil.Open(filepath.Join(cfg.Root, "history.db"), 0600, nil)
 	if err != nil {

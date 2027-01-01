@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile-upstream:master
 
 ARG RUNC_VERSION=v1.3.0
-ARG CONTAINERD_VERSION=v2.1.1
+ARG CONTAINERD_VERSION=v2.1.4
 # CONTAINERD_ALT_VERSION_... defines fallback containerd version for integration tests
-ARG CONTAINERD_ALT_VERSION_20=v2.0.5
-ARG CONTAINERD_ALT_VERSION_17=v1.7.27
+ARG CONTAINERD_ALT_VERSION_20=v2.0.6
+ARG CONTAINERD_ALT_VERSION_17=v1.7.28
 ARG REGISTRY_VERSION=v2.8.3
 ARG ROOTLESSKIT_VERSION=v2.3.5
 ARG CNI_VERSION=v1.7.1
@@ -18,7 +18,7 @@ ARG GOTESTSUM_VERSION=v1.9.0
 ARG DELVE_VERSION=v1.23.1
 
 ARG GO_VERSION=1.24
-ARG ALPINE_VERSION=3.21
+ARG ALPINE_VERSION=3.22
 ARG XX_VERSION=1.6.1
 ARG BUILDKIT_DEBUG
 ARG EXPORT_BASE=alpine
@@ -66,9 +66,20 @@ ARG RELEASE_VERSION=v0.0.0+earthlyunknown
 # git refs and from worktrees, where .git is outside the build context.
 RUN --mount=target=. <<'EOT'
   set -ex
+<<<<<<< HEAD
   export PKG=github.com/moby/buildkit EARTHLY_PKG=github.com/EarthBuild/buildkit REVISION=$(git rev-parse HEAD)$(if ! git diff --no-ext-diff --quiet --exit-code; then echo .m; fi);
   echo "-X ${PKG}/version.Version=${RELEASE_VERSION} -X ${PKG}/version.Revision=${REVISION} -X ${PKG}/version.Package=${EARTHLY_PKG}" | tee /tmp/.ldflags;
   echo -n "${RELEASE_VERSION}" | tee /tmp/.version;
+||||||| v0.23.2
+  export PKG=github.com/moby/buildkit VERSION=$(git describe --match 'v[0-9]*' --dirty='.m' --always --tags) REVISION=$(git rev-parse HEAD)$(if ! git diff --no-ext-diff --quiet --exit-code; then echo .m; fi);
+  echo "-X ${PKG}/version.Version=${VERSION} -X ${PKG}/version.Revision=${REVISION} -X ${PKG}/version.Package=${PKG}" > /tmp/.ldflags;
+  echo -n "${VERSION}" > /tmp/.version;
+=======
+  export PKG=github.com/moby/buildkit VERSION=$(git describe --match 'v[0-9]*' --dirty='.m' --always --tags) REVISION=$(git rev-parse HEAD)$(if ! git diff --no-ext-diff --quiet --exit-code; then echo .m; fi) COMMIT_DATE=$(git show -s --format=%cI HEAD);
+  echo "-X ${PKG}/version.Version=${VERSION} -X ${PKG}/version.Revision=${REVISION} -X ${PKG}/version.Package=${PKG}" > /tmp/.ldflags;
+  echo -n "${VERSION}" > /tmp/.version;
+  echo -n "${COMMIT_DATE}" > /tmp/.commit_date;
+>>>>>>> v0.24.0
 EOT
 
 # buildctl builds test cli binary
@@ -192,7 +203,8 @@ WORKDIR /work
 ARG TARGETPLATFORM
 RUN --mount=from=binaries \
   --mount=source=/tmp/.version,target=/tmp/.version,from=buildkit-version \
-  mkdir -p /out && tar czvf "/out/buildkit-$(cat /tmp/.version).$(echo $TARGETPLATFORM | sed 's/\//-/g').tar.gz" --mtime='2015-10-21 00:00Z' --sort=name --transform 's/^./bin/' .
+  --mount=source=/tmp/.commit_date,target=/tmp/.commit_date,from=buildkit-version \
+  mkdir -p /out && tar czvf "/out/buildkit-$(cat /tmp/.version).$(echo $TARGETPLATFORM | sed 's/\//-/g').tar.gz" --mtime="$(cat /tmp/.commit_date)" --sort=name --transform 's/^./bin/' .
 
 FROM scratch AS release
 COPY --link --from=releaser /out/ /
