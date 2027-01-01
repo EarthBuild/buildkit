@@ -140,13 +140,7 @@ jobs:
           echo "TESTFLAGS=${testFlags}" >> $GITHUB_ENV
       -
         name: Checkout
-<<<<<<< HEAD
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
-||||||| v0.23.2
-        uses: actions/checkout@v4
-=======
-        uses: actions/checkout@v5
->>>>>>> v0.24.0
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8  # v5.0.0
       -
         name: Expose GitHub Runtime
         uses: crazy-max/ghaction-github-runtime@3cb05d89e1f492524af3d41a1c98c83bc3025124  # v3.1.0

@@ -20,14 +20,10 @@ type GitIdentifier struct {
 	AuthHeaderSecret string
 	MountSSHSock     string
 	KnownSSHHosts    string
-<<<<<<< HEAD
 	SSHCommand       string              // earthly-specific
 	LFSInclude       string              // earthly-specific
 	LogLevel         gitutil.GitLogLevel // earthly-specific
-||||||| v0.23.2
-=======
 	SkipSubmodules   bool
->>>>>>> v0.24.0
 }
 
 func NewGitIdentifier(remoteURL string) (*GitIdentifier, error) {

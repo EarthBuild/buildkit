@@ -223,14 +223,11 @@ func (gs *gitSourceHandler) shaToCacheKey(sha, ref string) string {
 	if gs.src.Subdir != "" {
 		key += ":" + gs.src.Subdir
 	}
-<<<<<<< HEAD
 	if gs.src.LFSInclude != "" { // earthly-specific
 		key += ";lfsinclude:" + gs.src.LFSInclude
-||||||| v0.23.2
-=======
+	}
 	if gs.src.SkipSubmodules {
 		key += "(skip-submodules)"
->>>>>>> v0.24.0
 	}
 	return key
 }
@@ -671,6 +668,13 @@ func (gs *gitSourceHandler) Snapshot(ctx context.Context, g session.Group) (out 
 		}
 	}
 
+	if gs.src.LFSInclude != "" { // earthly-specific
+		_, err = git.Run(ctx, "lfs", "pull", "--include", gs.src.LFSInclude)
+		if err != nil {
+			return nil, errors.Wrapf(err, "failed to perform lfs pull %s", urlutil.RedactCredentials(gs.src.Remote))
+		}
+	}
+
 	if subdir != "." {
 		d, err := os.Open(filepath.Join(cd, subdir))
 		if err != nil {
@@ -696,13 +700,6 @@ func (gs *gitSourceHandler) Snapshot(ctx context.Context, g session.Group) (out 
 		d = nil // reset defer
 		if err := os.RemoveAll(cd); err != nil {
 			return nil, err
-		}
-	}
-
-	if gs.src.LFSInclude != "" { // earthly-specific
-		_, err = git.Run(ctx, "lfs", "pull", "--include", gs.src.LFSInclude)
-		if err != nil {
-			return nil, errors.Wrapf(err, "failed to perform lfs pull %s", urlutil.RedactCredentials(gs.src.Remote))
 		}
 	}
 
