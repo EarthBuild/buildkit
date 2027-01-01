@@ -16,10 +16,6 @@ jobs:
     steps:
       -
         name: Run
-<<<<<<< main
-        uses: actions/labeler@8558fd74291d67161a8a78ce36a881fa63b766a9  # v5.0.0
-=======
-        uses: actions/labeler@v6
->>>>>>> v0.25.2
+        uses: actions/labeler@b8dd2d9be0f68b860e7dae5dae7d772984eacd6d  # v6.2.0
         with:
           sync-labels: true

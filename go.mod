@@ -189,11 +189,8 @@ require (
 	go.opentelemetry.io/otel/metric v1.35.0 // indirect
 	golang.org/x/text v0.27.0 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20250218202821-56aae31c358a // indirect
-<<<<<<< main
-	gopkg.in/yaml.v2 v2.4.0 // indirect
-=======
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc v1.5.1 // indirect
->>>>>>> v0.25.2
+	gopkg.in/yaml.v2 v2.4.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	kernel.org/pub/linux/libs/security/libcap/psx v1.2.76 // indirect
 	sigs.k8s.io/yaml v1.4.0 // indirect

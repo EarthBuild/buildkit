@@ -237,14 +237,7 @@ func (e *exporter) ExportTo(ctx context.Context, t CacheExporterTarget, opt Cach
 		for _, dep := range deps {
 			rec, err := dep.CacheKey.Exporter.ExportTo(ctx, t, opt)
 			if err != nil {
-<<<<<<< main
-				if ctxErr := context.Cause(ctx); ctxErr != nil {
-					return nil, ctxErr
-				}
-				return nil, nil
-=======
 				continue
->>>>>>> v0.25.2
 			}
 			for _, r := range rec {
 				srcs[i] = append(srcs[i], CacheLink{Src: r, Selector: string(dep.Selector)})
@@ -256,14 +249,7 @@ func (e *exporter) ExportTo(ctx context.Context, t CacheExporterTarget, opt Cach
 		for _, de := range e.edge.secondaryExporters {
 			recs, err := de.cacheKey.CacheKey.Exporter.ExportTo(mainCtx, t, opt)
 			if err != nil {
-<<<<<<< main
-				if ctxErr := context.Cause(ctx); ctxErr != nil {
-					return nil, ctxErr
-				}
-				return nil, nil
-=======
 				continue
->>>>>>> v0.25.2
 			}
 			for _, r := range recs {
 				srcs[de.index] = append(srcs[de.index], CacheLink{Src: r, Selector: de.cacheKey.Selector.String()})
