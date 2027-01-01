@@ -106,28 +106,6 @@ func (c *CacheChains) Add(dgst digest.Digest, deps [][]solver.CacheLink, results
 	}
 	items := IntersectAll(matchDeps)
 
-<<<<<<< main
-	for _, it := range c.items {
-		if err := context.Cause(ctx); err != nil {
-			return err
-		}
-		_, err := normalizeItem(it, st)
-		if err != nil {
-			return err
-		}
-	}
-
-	if err := st.removeLoops(ctx); err != nil {
-		return err
-	}
-
-	items := make([]*item, 0, len(st.byKey))
-	for _, it := range st.byKey {
-		items = append(items, it)
-	}
-	c.items = items
-	return nil
-=======
 	if len(items) > 1 {
 		var main *item
 		for it := range items {
@@ -222,7 +200,6 @@ func IntersectAll[T comparable](
 	}
 
 	return intersection
->>>>>>> v0.25.2
 }
 
 // Marshal converts the cache chains structure into a cache config and a

@@ -1,6 +1,6 @@
 # EarthBuild Custom Patches (MADR-Lite)
 
-Baseline: `moby/buildkit` **`v0.24.0`**
+Baseline: `moby/buildkit` **`v0.25.2`**
 
 ## Active Patches
 
@@ -13,8 +13,7 @@ Baseline: `moby/buildkit` **`v0.24.0`**
 | **ADR-005** | Anonymous auth token detection, URL credential redaction, weighted sem & Git CLI; git `SSHCommand`/LFS include/log-level LLB options, attrs (`git.sshCommand`, `git.lfsinclude`, `git.loglevel`) & caps (`source.git.*`) | `session/auth/auth.proto`, `util/resolver/authorizer.go`, `util/urlutil/redact.go`, `util/semutil/weighted.go`, `worker/containerd/containerd.go` (`WorkerOptions.ParallelismSem`), `util/gitutil/git_cli.go`, `source/git/source.go`, `source/git/identifier.go`, `client/llb/source.go`, `solver/pb/attr.go`, `solver/pb/caps.go` | Drop individual helpers when upstream adds native equivalents. |
 | **ADR-006** | Client hook used by `earthbuild`: nil-safe `FrontendAttrs` when gateway builds pass cache imports | `client/solve.go` | Drop when upstream `client/solve.go` handles nil `opt.FrontendAttrs`. |
 | **ADR-007** | Upstream bug fixes not yet in `moby/buildkit`: per-call words buffer in dockerfile shell lexer (`4c935cf9a` regression; `ProcessWords` dropped text before `${var:-default}`) | `frontend/dockerfile/shell/lex.go`, `frontend/dockerfile/shell/wordsTest` | Drop each fix when upstream fixes it; `git fetch moby` then check `git log <base>..moby/master -- <file>` on each bump. |
-| **ADR-008** | Higher fork MVS pins (`opencontainers/selinux v1.13.1`, `golang.org/x/*`), fork-only direct deps (`docker/distribution`, `go-grpc-middleware`, `moby/sys/mount v0.3.5`), and test-only cherry-pick of upstream `b143318e6` (`util/contentutil` tests drop `Size: -1`). Containerd `v2.0.14` pin retired at `v0.23.2` (upstream moved to `containerd/v2 v2.1.3`, `containerd/api v1.9.0`, dropping `schema1`; `go` `1.23.0` matches upstream) | `go.mod`, `go.sum`, `vendor/`, `util/contentutil/*_test.go` | Containerd pin retired at `v0.23.2`. Keep higher `selinux`/`golang.org/x/*` MVS pins until upstream catches up; keep `go`/`GO_VERSION` at or above upstream's. `b143318e6` lands upstream at `v0.35.0`; conflict on those tests before then -> keep fork's version. |
-| **ADR-009** | Linear + cancellable remotecache-export loop detection (`6d1d26ad6`): three-colour DFS (`done` set) in `removeLoops`/`checkLoops`, `context.Cause` checks in `normalize`/`ExportTo`, error-returning `removeLoops`; diamond-chain tests | `cache/remotecache/v1/utils.go`, `cache/remotecache/v1/chains.go`, `cache/remotecache/v1/chains_test.go`, `solver/exporter.go` | Not fixed upstream at `v0.21.1` (upstream only `fmt.Appendf`-modernized `utils.go`); retire when upstream removes the normalization code (`2d7ef04df`, `v0.25.0`). |
+| **ADR-008** | Higher fork MVS pins (`opencontainers/selinux v1.13.1`, `golang.org/x/*`), fork-only direct deps (`docker/distribution`, `go-grpc-middleware`, `moby/sys/mount v0.3.5`), and test-only cherry-pick of upstream `b143318e6` (`util/contentutil` tests drop `Size: -1`). Containerd `v2.0.14` pin retired at `v0.23.2` (upstream moved to `containerd/v2 v2.1.3`, `containerd/api v1.9.0`, dropping `schema1`); `go` `1.24.0` (`GO_VERSION=1.25`) matches upstream (`v0.25` added Go 1.24 `tool (...)` block for protoc plugins) | `go.mod`, `go.sum`, `vendor/`, `util/contentutil/*_test.go` | Containerd pin retired at `v0.23.2`. Keep higher `selinux`/`golang.org/x/*` MVS pins until upstream catches up; keep `go`/`GO_VERSION` at or above upstream's. `b143318e6` lands upstream at `v0.35.0`; conflict on those tests before then -> keep fork's version. |
 | **ADR-010** | `ExporterEarthly` artifact transfer: filesync multi-target (`NewFSSyncMultiTarget`; `SyncTarget` `outdirFuncs`/`progressCBs`/`onFileCBs` maps filled in `(*SyncTarget).Add`; `syncTargetDiffCopy` progress/`onFile`/modtime; `CopyToCallerWithMeta`), `ExportEntry` `OutputDirFunc`/`OnReceiveProgress`/`OnReceiveFile`; `runExporters` skips `CheckInvalidPlatforms` when every exporter is `ExporterEarthly` | `session/filesync/filesync.go`, `session/filesync/diffcopy.go`, `session/filesync/filesync_earth_test.go`, `client/solve.go`, `solver/llbsolver/solver.go` | Keep while `earthbuild` exports with `ExporterEarthly` (its `builder` package). |
 | **ADR-011** | Local source mode widening: owner bits copied to group/other (`umode`), matching git source with umask 0 | `source/local/source.go` | Keep while `earthbuild` relies on umask-independent context modes. |
 | **ADR-012** | `hack/images` `buildxCmd build` omits `$attestFlags` (`4733dac68`, fork CI fix); `attestFlags` still computed, unused | `hack/images` | Drop once fork CI image build passes with upstream attestation flags. |
@@ -24,6 +23,7 @@ Baseline: `moby/buildkit` **`v0.24.0`**
 - **RET-001 (`earthbuild/fsutil`)**: Dropped in `5fe7531de` (#49, `v0.14.1`) -> superseded by upstream `github.com/tonistiigi/fsutil`.
 - **RET-002 (`getMountDeps` `SECRET`/`SSH`/`TMPFS` skip)**: Dropped in `v0.15.2` sync -> upstreamed by `d1d3ad8da`; fork keeps only `SOCKET`/`HOST_BIND` case (ADR-003).
 - **RET-003 (`dockerui.Client.SetBuildContext`)**: Dropped (`v0.15.2`) -> the CLI (`EarthBuild/earthbuild` #1127) `FROM DOCKERFILE` uses upstream `dockerfile2llb.ConvertOpt.MainContext` (since `v0.13.0`); `frontend/dockerui/` now matches upstream.
+- **RET-004 (ADR-009 remotecache-export loop detection)**: Dropped in `v0.25.2` sync -> superseded by upstream `2d7ef04df` (`v0.25.0`, new cache export interface removing normalization/loop removal) and `6c732f36c` (`solver/exporter.go`).
 
 ## Resolution Rules
 
@@ -42,6 +42,9 @@ Baseline: `moby/buildkit` **`v0.24.0`**
 - **Git source attrs (`v0.22` `git.checksum`, `v0.24` `SkipSubmodules`)**: upstream appends next to fork ADR-005 attrs/caps/`GitInfo` fields/`GitOption` funcs/`Identifier` switch cases -> union conflicts in `solver/pb/attr.go`, `solver/pb/caps.go`, `client/llb/source.go`, `source/git/source.go`, `source/git/identifier.go`. Keep both: fork entries first, upstream after.
 - **Exporter switch (`v0.24`, `client/solve.go`)**: upstream replaced `supportDir` for OCI/Docker with `OutputStore`/`supportStore` and dropped the shared `supportFile && supportDir` check. Keep fork `ExportEntry` fields + `case ExporterEarthly: supportFile = true` (ADR-010) after upstream's OCI/Docker case.
 - **`go.mod`/`vendor/` conflicts**: re-resolve `go.mod` (fork pins vs upstream bumps, higher wins), then `make vendor`; never take upstream's side (`v0.21.1` side downgrades `x/net`, `x/sync`, `x/sys`, `selinux` below fork pins, ADR-008).
+- **Dockerfile `pgsty/silo` (`SILO_VERSION`)**: keep fork's `pgsty/silo` for S3 tests over upstream `quay.io/minio/minio`; keep `gocovmerge` workaround until `GO_VERSION >= 1.26`.
+- **`source/git/source.go` (`v0.25`, `emptyGitCli`)**: upstream renamed `gitCli` -> `emptyGitCli` and moved `mountRemote` to `Snapshot`; keep `SSHCommand` in `emptyGitCli` (`git.New` clones it).
+- **`go.mod` `tool (...)` (`v0.25`, `f4339fd00`)**: `generated-files` runs `go install tool`; resolve `go.mod` and run `make vendor` before `make generated-files`.
 
 ## Watch Items
 
