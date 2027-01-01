@@ -24,7 +24,11 @@ jobs:
     steps:
       -
         name: Prepare
+<<<<<<< main
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b  # v7.1.0
+=======
+        uses: actions/github-script@v8
+>>>>>>> v0.25.2
         with:
           script: |
             const version = `${{ inputs.version }}` || '25.0.2';

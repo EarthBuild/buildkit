@@ -45,7 +45,11 @@ jobs:
       -
         name: Add runner to matrix
         id: matrix
+<<<<<<< main
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b  # v7.1.0
+=======
+        uses: actions/github-script@v8
+>>>>>>> v0.25.2
         env:
           INPUT_MATRIX: ${{ steps.generate.outputs.matrix }}
           INPUT_PRIVATE-REPO: ${{ github.event.repository.private }}
